@@ -542,3 +542,4 @@ export function answerJobQuery(query: string, job: Job): VoiceQueryResponse {
     supportingTimelineIds: job.timeline.slice(-3).map(t => t.id),
   };
 }
+

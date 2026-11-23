@@ -258,3 +258,4 @@ export function clearOfflineDraft() {
     localStorage.removeItem(OFFLINE_DRAFT_KEY);
   } catch {}
 }
+

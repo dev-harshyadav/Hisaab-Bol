@@ -1,10 +1,8 @@
-// Header component with Indian trade theme, demo controls, and sync status
+// Editorial Header Component for Hisaab Bol
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import {
-  Mic,
   Sparkles,
-  RefreshCw,
   Wifi,
   WifiOff,
   UserCheck,
@@ -12,6 +10,7 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  ExternalLink,
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -27,63 +26,67 @@ export const Header: React.FC = () => {
     resetAllDemoData,
     isSpeaking,
     stopSpeaking,
-    activeJob,
   } = useApp();
 
   return (
-    <header className="bg-gradient-to-r from-orange-600 via-orange-700 to-amber-700 text-white shadow-lg sticky top-0 z-40">
-      {/* Top Banner: Notice & Offline simulation */}
+    <header className="sticky top-0 z-40 bg-paper-base/90 backdrop-blur-md border-b border-paper-border transition-colors">
+      {/* Offline Alert Strip */}
       {isOfflineSimulated && (
-        <div className="bg-amber-500 text-amber-950 px-4 py-1.5 text-xs font-semibold flex items-center justify-between">
+        <div className="bg-saffron-50 border-b border-saffron-200 px-4 py-1.5 text-xs text-saffron-900 font-mono flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <WifiOff className="w-4 h-4 animate-pulse text-red-900" />
-            <span>OFFLINE SIMULATION ACTIVE: Changes preserved locally (Not Synced).</span>
+            <WifiOff className="w-3.5 h-3.5 text-saffron-600 animate-pulse" />
+            <span>OFFLINE SIMULATION: Preserving draft locally in storage (Not Synced).</span>
           </div>
           <button
             onClick={toggleOfflineSimulation}
-            className="underline hover:text-white text-xs font-bold"
+            className="underline font-bold text-saffron-700 hover:text-saffron-950 text-[11px]"
           >
-            Reconnect
+            Reconnect Network
           </button>
         </div>
       )}
 
-      {/* Main Header Container */}
-      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-        {/* Brand / Logo */}
+      {/* Main Bar */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        {/* Brand & Editorial Identity */}
         <div
           onClick={() => navigate('home')}
-          className="flex items-center space-x-3 cursor-pointer group"
+          className="flex items-center space-x-3 cursor-pointer group select-none"
         >
-          <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
-            <div className="relative">
-              <Mic className="w-5 h-5 text-amber-300 animate-pulse" />
-              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-400 rounded-full border-2 border-orange-700" />
-            </div>
+          <div className="w-9 h-9 rounded-xl bg-ink-900 text-paper-light border border-ink-700 flex items-center justify-center font-serif text-lg font-bold shadow-paper-sm group-hover:scale-105 transition-transform">
+            <span>ह</span>
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-extrabold tracking-tight font-serif text-white">
+              <span className="font-serif text-2xl font-bold tracking-tight text-ink-950 leading-none">
                 Hisaab Bol
-              </h1>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-200">
+              </span>
+              <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-700 font-semibold border border-saffron-200/60">
                 PROTOTYPE
               </span>
             </div>
-            <p className="text-xs text-orange-200/90 hidden sm:block">
+            <p className="text-[11px] font-sans text-stone-500 hidden sm:block tracking-tight mt-0.5">
               Voice-First Shared Work Agreements • Delhi-NCR
             </p>
           </div>
         </div>
 
+        {/* Worker Badge */}
+        <div className="hidden lg:flex items-center space-x-2 px-3 py-1 rounded-full bg-paper-soft border border-paper-border text-xs text-ink-700">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="font-medium">Rajesh Kumar</span>
+          <span className="text-stone-400">•</span>
+          <span className="text-stone-500">Residential Electrician</span>
+        </div>
+
         {/* Action Controls */}
         <div className="flex items-center space-x-2">
-          {/* Audio Speaking Indicator */}
+          {/* Active Speech Playback Button */}
           {isSpeaking && (
             <button
               onClick={stopSpeaking}
-              title="Stop speech playback"
-              className="px-2.5 py-1.5 bg-red-500/80 hover:bg-red-600 rounded-xl text-xs font-medium flex items-center space-x-1.5 animate-pulse shadow-md"
+              title="Stop audio read-back"
+              className="px-2.5 py-1.5 rounded-full bg-red-100 text-red-800 border border-red-200 text-xs font-mono font-semibold flex items-center space-x-1.5 animate-pulse"
             >
               <Volume2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Speaking</span>
@@ -91,29 +94,29 @@ export const Header: React.FC = () => {
             </button>
           )}
 
-          {/* Reset Demo */}
+          {/* Reset Demo Button */}
           <button
             onClick={resetAllDemoData}
-            title="Reset to clean demo data"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 transition-colors"
+            title="Reset to clean demonstration scenario"
+            className="p-2 rounded-full hover:bg-paper-soft text-stone-500 hover:text-ink-900 border border-transparent hover:border-paper-border transition-all"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
 
-          {/* Toggle Offline Simulation */}
+          {/* Offline Simulation Toggle */}
           <button
             onClick={toggleOfflineSimulation}
-            title={isOfflineSimulated ? 'Reconnect internet' : 'Simulate offline drop'}
-            className={`p-2 rounded-xl text-xs font-medium transition-colors ${
+            title={isOfflineSimulated ? 'Reconnect Network' : 'Simulate Connection Drop'}
+            className={`p-2 rounded-full text-xs font-mono transition-all border ${
               isOfflineSimulated
-                ? 'bg-amber-400 text-amber-950 font-bold'
-                : 'bg-white/10 hover:bg-white/20 text-white/90'
+                ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold'
+                : 'hover:bg-paper-soft text-stone-500 hover:text-ink-900 border-transparent hover:border-paper-border'
             }`}
           >
             {isOfflineSimulated ? <WifiOff className="w-4 h-4" /> : <Wifi className="w-4 h-4" />}
           </button>
 
-          {/* Customer View Switcher */}
+          {/* Switch to Customer View / Worker View Toggle */}
           <button
             onClick={() => {
               const nextState = !isCustomerView;
@@ -124,36 +127,36 @@ export const Header: React.FC = () => {
                 navigate('agreement_review');
               }
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-sm ${
+            className={`px-3 py-1.5 rounded-full text-xs font-mono font-semibold flex items-center space-x-1.5 transition-all shadow-paper-sm ${
               isCustomerView
-                ? 'bg-emerald-500 text-white ring-2 ring-emerald-300'
-                : 'bg-white/15 hover:bg-white/25 text-white'
+                ? 'bg-emerald-900 text-paper-light border border-emerald-700'
+                : 'bg-paper-light hover:bg-paper-soft text-ink-800 border border-paper-border'
             }`}
           >
             {isCustomerView ? (
               <>
-                <UserCheck className="w-3.5 h-3.5 text-white" />
+                <UserCheck className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Customer View</span>
               </>
             ) : (
               <>
-                <Wrench className="w-3.5 h-3.5 text-amber-300" />
-                <span className="hidden sm:inline">Worker View</span>
+                <Wrench className="w-3.5 h-3.5 text-saffron-500" />
+                <span className="hidden sm:inline">Worker Studio</span>
                 <span className="sm:hidden">Worker</span>
               </>
             )}
           </button>
 
-          {/* PLAY DEMO BUTTON */}
+          {/* PLAY DEMO BUTTON — National Hackathon Showcase */}
           <button
             onClick={startGuidedDemo}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all shadow-md transform active:scale-95 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-mono font-bold flex items-center space-x-1.5 transition-all shadow-paper-sm ${
               isDemoRunning
-                ? 'bg-amber-300 text-amber-950 ring-2 ring-amber-400 animate-bounce'
-                : 'bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 hover:brightness-105'
+                ? 'bg-saffron-500 text-white ring-2 ring-saffron-400 animate-pulse'
+                : 'bg-ink-900 hover:bg-ink-800 text-paper-light border border-ink-700 hover:shadow-glow-forest'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-orange-900" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>Play Demo</span>
           </button>
         </div>

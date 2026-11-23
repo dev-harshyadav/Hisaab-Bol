@@ -166,3 +166,4 @@ export function calculateJobFinancials(
     hasUnspecifiedMaterial: currentVersion.materialCondition === 'charged_separately' || currentVersion.materialCondition === 'not_specified',
   };
 }
+
