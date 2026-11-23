@@ -231,3 +231,4 @@ export const LivingVoiceObject: React.FC<LivingVoiceObjectProps> = ({
     </div>
   );
 };
+

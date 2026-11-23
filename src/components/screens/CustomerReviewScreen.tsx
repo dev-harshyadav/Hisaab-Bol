@@ -25,6 +25,7 @@ export const CustomerReviewScreen: React.FC = () => {
     approveAdditionalWork,
     rejectAdditionalWork,
     navigate,
+    enterWorkspace,
     setIsCustomerView,
     speakText,
     stopSpeaking,
@@ -41,7 +42,7 @@ export const CustomerReviewScreen: React.FC = () => {
       <div className="max-w-xl mx-auto p-12 text-center">
         <p className="text-stone-500 font-sans text-sm">Agreement record nahi mila.</p>
         <button
-          onClick={() => navigate('home')}
+          onClick={() => enterWorkspace('home')}
           className="mt-4 px-5 py-2.5 bg-ink-900 text-paper-light rounded-full text-xs font-mono"
         >
           Return to Ledger
@@ -110,7 +111,7 @@ export const CustomerReviewScreen: React.FC = () => {
         <button
           onClick={() => {
             setIsCustomerView(false);
-            navigate('agreement_review');
+            enterWorkspace('agreement_review');
           }}
           className="px-3 py-1 rounded-full bg-emerald-800 hover:bg-emerald-700 text-white font-mono text-[11px] flex items-center space-x-1"
         >
