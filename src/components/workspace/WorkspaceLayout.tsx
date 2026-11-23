@@ -1,15 +1,17 @@
-// Dedicated Workspace Application Experience for Hisaab Bol
+// Dedicated Application Shell & Workspace Layout for Hisaab Bol
 import React, { useState } from 'react';
-import { useApp, AppScreen } from '../../context/AppContext';
-import { AgreementStatus, Job } from '../../types/agreement';
-import { formatINR, calculateJobFinancials } from '../../utils/currency';
-import { formatISTDateTime, formatRelativeTime } from '../../utils/date';
-import { HomeScreen } from '../screens/HomeScreen';
-import { VoiceCaptureScreen } from '../screens/VoiceCaptureScreen';
+import { useApp, WorkspacePage } from '../../context/AppContext';
+import { OverviewPage } from './pages/OverviewPage';
+import { AgreementsPage } from './pages/AgreementsPage';
+import { AwaitingPage } from './pages/AwaitingPage';
+import { ChangesPage } from './pages/ChangesPage';
+import { PaymentsPage } from './pages/PaymentsPage';
+import { VoiceStudioPage } from './pages/VoiceStudioPage';
+import { MemoryPage } from './pages/MemoryPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { AgreementReviewScreen } from '../screens/AgreementReviewScreen';
-import { CustomerReviewScreen } from '../screens/CustomerReviewScreen';
 import { JobTimelineScreen } from '../screens/JobTimelineScreen';
-import { VoiceQAModal } from '../screens/VoiceQAModal';
+import { CustomerReviewScreen } from '../screens/CustomerReviewScreen';
 import { GuidedDemoBar } from '../GuidedDemoBar';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -21,12 +23,8 @@ import {
   Mic,
   Settings,
   ArrowLeft,
-  Search,
-  CheckCircle2,
   AlertCircle,
   ShieldCheck,
-  Calendar,
-  ChevronRight,
   UserCheck,
   Wrench,
   RotateCcw,
@@ -35,21 +33,18 @@ import {
   Menu,
   X,
   Plus,
-  Radio,
-  ExternalLink,
 } from 'lucide-react';
 
 export const WorkspaceLayout: React.FC = () => {
   const {
     jobs,
-    activeJobId,
     activeJob,
-    currentScreen,
-    navigate,
+    workspacePage,
+    setWorkspacePage,
     exitToLanding,
-    selectJob,
     isCustomerView,
     setIsCustomerView,
+    setCurrentView,
     isOfflineSimulated,
     toggleOfflineSimulation,
     startGuidedDemo,
@@ -57,122 +52,62 @@ export const WorkspaceLayout: React.FC = () => {
     resetAllDemoData,
   } = useApp();
 
-  const [activeNav, setActiveNav] = useState<'overview' | 'agreements' | 'awaiting' | 'changes' | 'payments' | 'voice' | 'qa'>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedDrawerJob, setSelectedDrawerJob] = useState<Job | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
 
-  // Financial aggregates
-  const aggregates = jobs.reduce(
-    (acc, job) => {
-      const currentVer = job.versions[job.currentVersionIndex] || job.versions[0];
-      const fin = calculateJobFinancials(currentVer, job.proposedChanges, job.payments);
-      acc.totalAgreed += fin.totalConfirmedLabourPaise;
-      acc.totalReceived += fin.totalPaymentsPaise;
-      acc.totalBalance += fin.confirmedRemainingLabourPaise;
-      return acc;
-    },
-    { totalAgreed: 0, totalReceived: 0, totalBalance: 0 }
-  );
-
-  const filteredJobs = jobs.filter(j => {
-    const match =
-      j.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      j.workerTrade.toLowerCase().includes(searchQuery.toLowerCase());
-    if (!match) return false;
-    if (activeNav === 'awaiting') return j.status === 'awaiting_customer_confirmation';
-    if (activeNav === 'changes') return j.status === 'change_pending_approval';
-    if (activeNav === 'payments') return j.payments.length > 0;
-    return true;
-  });
-
-  const handleNavClick = (nav: typeof activeNav) => {
-    setActiveNav(nav);
+  const handleNavClick = (page: WorkspacePage) => {
+    setWorkspacePage(page);
     setSidebarOpen(false);
-    if (nav === 'voice') {
-      navigate('voice_capture');
-    } else if (nav === 'qa') {
-      navigate('qa_memory');
-    } else if (nav === 'changes') {
-      navigate('timeline');
-    } else {
-      navigate('home');
+  };
+
+  const getPageTitle = (page: WorkspacePage) => {
+    switch (page) {
+      case 'overview':
+        return 'Overview Dashboard';
+      case 'agreements':
+        return 'Agreements Ledger';
+      case 'awaiting':
+        return 'Awaiting Confirmation';
+      case 'changes':
+        return 'Changes & Amendments';
+      case 'payments':
+        return 'Payment Records & Balances';
+      case 'voice_studio':
+        return 'Voice Capture Studio';
+      case 'memory':
+        return 'Memory & Knowledge Q&A';
+      case 'settings':
+        return 'Settings & Preferences';
+      case 'deed_review':
+        return activeJob ? `Agreement Deed • ${activeJob.customerName}` : 'Agreement Deed Review';
+      case 'timeline_audit':
+        return activeJob ? `Timeline & Audit • ${activeJob.customerName}` : 'Agreement Timeline';
+      default:
+        return 'Workspace';
     }
   };
 
-  const getStatusBadge = (status: AgreementStatus, synced: boolean) => {
-    if (!synced || status === 'not_synced') {
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-50 text-amber-900 border border-amber-300">
-          <WifiOff className="w-3 h-3 mr-1" />
-          Not Synced
-        </span>
-      );
-    }
-    switch (status) {
-      case 'draft':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-stone-100 text-stone-700 border border-stone-200">
-            Draft
-          </span>
-        );
-      case 'awaiting_worker_confirmation':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-blue-50 text-blue-800 border border-blue-200">
-            <Clock className="w-3 h-3 mr-1 text-blue-600" />
-            Worker Review
-          </span>
-        );
-      case 'awaiting_customer_confirmation':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-50 text-amber-900 border border-amber-300">
-            <Clock className="w-3 h-3 mr-1 text-amber-600" />
-            Awaiting Customer
-          </span>
-        );
-      case 'both_confirmed':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-900 border border-emerald-300">
-            <ShieldCheck className="w-3 h-3 mr-1 text-emerald-700" />
-            Both Confirmed ✓
-          </span>
-        );
-      case 'change_pending_approval':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-purple-50 text-purple-900 border border-purple-300">
-            <AlertCircle className="w-3 h-3 mr-1 text-purple-600" />
-            Change Pending
-          </span>
-        );
-      case 'payment_recorded':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-teal-50 text-teal-900 border border-teal-200">
-            Payment Recorded
-          </span>
-        );
-      case 'completed':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-stone-100 text-stone-600 border border-stone-200">
-            Completed
-          </span>
-        );
-    }
-  };
+  const awaitingCount = jobs.filter(
+    j => j.status === 'awaiting_customer_confirmation' || j.status === 'awaiting_worker_confirmation'
+  ).length;
+
+  const pendingChangesCount = jobs.flatMap(j =>
+    j.proposedChanges.filter(c => c.status === 'pending')
+  ).length;
 
   return (
     <div className="min-h-screen bg-[#F8F5EC] text-[#17221D] flex flex-col font-sans selection:bg-[#E85B27]/20 selection:text-[#10271F]">
-      {/* Top Guided Demo Director's Console */}
+      {/* Top Guided Demo Director's Bar for Hackathon Walkthrough */}
       <GuidedDemoBar />
 
       <div className="flex-1 flex overflow-hidden">
-        {/* SIDEBAR NAVIGATION (Desktop Fixed, Mobile Drawer) */}
+        {/* PERSISTENT SIDEBAR NAVIGATION (Desktop Fixed, Mobile Drawer) */}
         <aside
           className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#FDFBF7] border-r border-[#E8E2D5] flex flex-col justify-between p-5 transition-transform duration-300 lg:static lg:translate-x-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <div>
-            {/* Brand Logo & Return to Website */}
+            {/* Brand Logo & Back to Marketing Website */}
             <div className="pb-4 mb-4 border-b border-[#E8E2D5]">
               <div
                 onClick={exitToLanding}
@@ -211,95 +146,136 @@ export const WorkspaceLayout: React.FC = () => {
               </div>
             </div>
 
-            {/* Navigation Links */}
+            {/* Navigation Links — Distinct Routes */}
             <nav className="space-y-1 font-mono text-xs">
               <button
                 onClick={() => handleNavClick('overview')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  activeNav === 'overview' && currentScreen === 'home'
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'overview'
                     ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <LayoutDashboard className="w-4 h-4 text-[#F6A84B]" />
-                <span>Overview (Dashboard)</span>
+                <div className="flex items-center space-x-2.5">
+                  <LayoutDashboard className="w-4 h-4 text-[#F6A84B]" />
+                  <span>Overview</span>
+                </div>
               </button>
 
               <button
                 onClick={() => handleNavClick('agreements')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  activeNav === 'agreements'
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'agreements' || workspacePage === 'deed_review' || workspacePage === 'timeline_audit'
                     ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <FileText className="w-4 h-4 text-[#88857D]" />
-                <span>Agreements Ledger</span>
+                <div className="flex items-center space-x-2.5">
+                  <FileText className="w-4 h-4 text-[#88857D]" />
+                  <span>Agreements</span>
+                </div>
+                <span className="text-[10px] bg-[#EFEAE2] text-[#10271F] px-2 py-0.5 rounded-full font-bold">
+                  {jobs.length}
+                </span>
               </button>
 
               <button
                 onClick={() => handleNavClick('awaiting')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  activeNav === 'awaiting'
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'awaiting'
                     ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <Clock className="w-4 h-4 text-amber-600" />
-                <span>Awaiting Confirmation</span>
+                <div className="flex items-center space-x-2.5">
+                  <Clock className="w-4 h-4 text-amber-600" />
+                  <span>Awaiting Confirmation</span>
+                </div>
+                {awaitingCount > 0 && (
+                  <span className="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold">
+                    {awaitingCount}
+                  </span>
+                )}
               </button>
 
               <button
                 onClick={() => handleNavClick('changes')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  activeNav === 'changes' || currentScreen === 'timeline'
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'changes'
                     ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <AlertCircle className="w-4 h-4 text-purple-600" />
-                <span>Changes & Amendments</span>
+                <div className="flex items-center space-x-2.5">
+                  <AlertCircle className="w-4 h-4 text-purple-600" />
+                  <span>Changes</span>
+                </div>
+                {pendingChangesCount > 0 && (
+                  <span className="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full font-bold">
+                    {pendingChangesCount}
+                  </span>
+                )}
               </button>
 
               <button
                 onClick={() => handleNavClick('payments')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  activeNav === 'payments'
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'payments'
                     ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <IndianRupee className="w-4 h-4 text-emerald-600" />
-                <span>Payment Records</span>
+                <div className="flex items-center space-x-2.5">
+                  <IndianRupee className="w-4 h-4 text-emerald-600" />
+                  <span>Payments</span>
+                </div>
               </button>
 
               <button
-                onClick={() => handleNavClick('voice')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  currentScreen === 'voice_capture'
+                onClick={() => handleNavClick('voice_studio')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'voice_studio'
                     ? 'bg-[#E85B27] text-white font-bold shadow-glow-orange'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <Mic className="w-4 h-4 text-[#E85B27]" />
-                <span>Voice Studio ("Naya Kaam")</span>
+                <div className="flex items-center space-x-2.5">
+                  <Mic className="w-4 h-4 text-[#E85B27]" />
+                  <span>Voice Studio</span>
+                </div>
               </button>
 
               <button
-                onClick={() => handleNavClick('qa')}
-                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl transition-all ${
-                  currentScreen === 'qa_memory'
-                    ? 'bg-[#10271F] text-[#F8F5EC] font-bold'
+                onClick={() => handleNavClick('memory')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'memory'
+                    ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
                     : 'text-[#17221D] hover:bg-[#EFEAE2]'
                 }`}
               >
-                <Sparkles className="w-4 h-4 text-[#F6A84B]" />
-                <span>Memory & Q&A</span>
+                <div className="flex items-center space-x-2.5">
+                  <Sparkles className="w-4 h-4 text-[#F6A84B]" />
+                  <span>Memory & Q&A</span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleNavClick('settings')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all ${
+                  workspacePage === 'settings'
+                    ? 'bg-[#10271F] text-[#F8F5EC] font-bold shadow-hisaab-sm'
+                    : 'text-[#17221D] hover:bg-[#EFEAE2]'
+                }`}
+              >
+                <div className="flex items-center space-x-2.5">
+                  <Settings className="w-4 h-4 text-stone-500" />
+                  <span>Settings</span>
+                </div>
               </button>
             </nav>
           </div>
 
-          {/* Bottom Sidebar Action: Guided Demo & Reset */}
+          {/* Bottom Sidebar Actions: Demo Runner & Reset */}
           <div className="pt-4 border-t border-[#E8E2D5] space-y-2 font-mono text-xs">
             <button
               onClick={startGuidedDemo}
@@ -336,24 +312,20 @@ export const WorkspaceLayout: React.FC = () => {
               </button>
               <div>
                 <span className="text-[10px] font-mono text-[#88857D] uppercase tracking-wider block">
-                  Hisaab Bol Workspace
+                  Workspace
                 </span>
-                <h3 className="font-serif text-lg font-bold text-[#10271F] capitalize">
-                  {currentScreen === 'home'
-                    ? activeNav === 'overview'
-                      ? 'Dashboard Overview'
-                      : activeNav
-                    : currentScreen.replace('_', ' ')}
+                <h3 className="font-serif text-lg font-bold text-[#10271F]">
+                  {getPageTitle(workspacePage)}
                 </h3>
               </div>
             </div>
 
-            {/* Quick Actions */}
+            {/* Top Right Quick Actions */}
             <div className="flex items-center space-x-2">
               {/* Offline simulator toggle */}
               <button
                 onClick={toggleOfflineSimulation}
-                title={isOfflineSimulated ? 'Reconnect Network' : 'Simulate Offline Drop'}
+                title={isOfflineSimulated ? 'Reconnect Network' : 'Simulate Offline Site'}
                 className={`p-2 rounded-full text-xs font-mono transition-all border ${
                   isOfflineSimulated
                     ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold'
@@ -366,37 +338,19 @@ export const WorkspaceLayout: React.FC = () => {
               {/* Customer Link Preview Switcher */}
               <button
                 onClick={() => {
-                  const nextState = !isCustomerView;
-                  setIsCustomerView(nextState);
-                  if (nextState) {
-                    navigate('customer_review');
-                  } else {
-                    navigate('agreement_review');
-                  }
+                  setIsCustomerView(true);
+                  setCurrentView('customer');
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-mono font-semibold flex items-center space-x-1.5 transition-all shadow-hisaab-sm ${
-                  isCustomerView
-                    ? 'bg-emerald-800 text-white border border-emerald-600'
-                    : 'bg-[#FDFBF7] hover:bg-[#EFEAE2] text-[#17221D] border border-[#E8E2D5]'
-                }`}
+                className="px-3 py-1.5 rounded-full text-xs font-mono font-semibold flex items-center space-x-1.5 transition-all shadow-hisaab-sm bg-[#FDFBF7] hover:bg-[#EFEAE2] text-[#17221D] border border-[#E8E2D5]"
+                title="Preview zero-install customer view"
               >
-                {isCustomerView ? (
-                  <>
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-300" />
-                    <span>Customer View</span>
-                  </>
-                ) : (
-                  <>
-                    <Wrench className="w-3.5 h-3.5 text-[#E85B27]" />
-                    <span className="hidden sm:inline">Worker Studio</span>
-                    <span className="sm:hidden">Worker</span>
-                  </>
-                )}
+                <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="hidden sm:inline">Customer View</span>
               </button>
 
-              {/* Create Agreement Button */}
+              {/* Create Agreement Shortcut */}
               <button
-                onClick={() => navigate('voice_capture')}
+                onClick={() => setWorkspacePage('voice_studio')}
                 className="px-4 py-1.5 rounded-full bg-[#E85B27] hover:bg-[#c5491c] text-white font-mono text-xs font-bold flex items-center space-x-1.5 shadow-hisaab-sm"
               >
                 <Mic className="w-3.5 h-3.5" />
@@ -405,268 +359,55 @@ export const WorkspaceLayout: React.FC = () => {
             </div>
           </header>
 
-          {/* DYNAMIC SCREEN ROUTING */}
+          {/* DEDICATED DISTINCT PAGE ROUTER */}
           <main className="flex-1 p-4 sm:p-8">
-            {currentScreen === 'home' && activeNav === 'overview' && (
-              <div className="max-w-5xl mx-auto space-y-8">
-                {/* Greeting & Header Callout */}
-                <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#FDFBF7] via-[#F8F5EC] to-[#EFEAE2] border border-[#E8E2D5] shadow-hisaab-md text-left">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <div className="flex items-center space-x-2 text-xs font-mono text-[#E85B27] font-bold uppercase tracking-wider mb-1">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Electrician Workspace • Delhi-NCR</span>
-                      </div>
-                      <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#10271F] tracking-tight">
-                        Good morning, Rajesh.
-                      </h2>
-                      <p className="font-sans text-sm text-[#88857D] mt-1">
-                        Your agreements, without the confusion.
-                      </p>
-                    </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={workspacePage}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+              >
+                {workspacePage === 'overview' && <OverviewPage />}
+                {workspacePage === 'agreements' && <AgreementsPage />}
+                {workspacePage === 'awaiting' && <AwaitingPage />}
+                {workspacePage === 'changes' && <ChangesPage />}
+                {workspacePage === 'payments' && <PaymentsPage />}
+                {workspacePage === 'voice_studio' && <VoiceStudioPage />}
+                {workspacePage === 'memory' && <MemoryPage />}
+                {workspacePage === 'settings' && <SettingsPage />}
 
+                {workspacePage === 'deed_review' && (
+                  <div className="max-w-4xl mx-auto space-y-4">
                     <button
-                      onClick={() => navigate('voice_capture')}
-                      className="px-6 py-3.5 rounded-full bg-[#E85B27] hover:bg-[#c5491c] text-white font-mono font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-hisaab-md hover:shadow-glow-orange transition-all"
+                      onClick={() => setWorkspacePage('agreements')}
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#EFEAE2] hover:bg-stone-200 text-xs font-mono text-[#10271F] transition-colors"
                     >
-                      <Mic className="w-4 h-4" />
-                      <span>Bolkar naya agreement banayein</span>
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Back to Agreements Ledger</span>
                     </button>
+                    <AgreementReviewScreen />
                   </div>
+                )}
 
-                  {/* Financial Overview Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-8 pt-6 border-t border-[#E8E2D5]">
-                    <div className="p-4 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5]">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#88857D] block mb-1">
-                        Total Labour Agreed
-                      </span>
-                      <span className="font-serif text-2xl sm:text-3xl font-bold text-[#10271F]">
-                        {formatINR(aggregates.totalAgreed)}
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5]">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#88857D] block mb-1">
-                        Payments Received
-                      </span>
-                      <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-800">
-                        {formatINR(aggregates.totalReceived)}
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-[#10271F] text-[#F8F5EC] border border-[#1E3B30]">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#F6A84B] block mb-1">
-                        Outstanding Balance
-                      </span>
-                      <span className="font-serif text-2xl sm:text-3xl font-bold text-[#E85B27]">
-                        {formatINR(aggregates.totalBalance)}
-                      </span>
-                    </div>
+                {workspacePage === 'timeline_audit' && (
+                  <div className="max-w-4xl mx-auto space-y-4">
+                    <button
+                      onClick={() => setWorkspacePage('agreements')}
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#EFEAE2] hover:bg-stone-200 text-xs font-mono text-[#10271F] transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Back to Agreements Ledger</span>
+                    </button>
+                    <JobTimelineScreen />
                   </div>
-                </div>
-
-                {/* Agreement Ledger Preview List */}
-                <div className="space-y-4 text-left">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-serif text-2xl font-bold text-[#10271F]">
-                        Active Work Agreements ({jobs.length})
-                      </h3>
-                      <p className="text-xs font-mono text-[#88857D]">
-                        Click any agreement to view deed details or amend terms
-                      </p>
-                    </div>
-
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[#88857D] absolute left-3 top-2.5" />
-                      <input
-                        type="text"
-                        placeholder="Search agreements..."
-                        value={searchQuery}
-                        onChange={e => setSearchQuery(e.target.value)}
-                        className="pl-8 pr-3 py-1.5 rounded-full text-xs font-sans bg-[#FDFBF7] border border-[#E8E2D5] focus:outline-none focus:ring-2 focus:ring-[#10271F]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {filteredJobs.map(job => {
-                      const currentVer = job.versions[job.currentVersionIndex] || job.versions[0];
-                      const fin = calculateJobFinancials(currentVer, job.proposedChanges, job.payments);
-                      const workSummary = currentVer.workItems
-                        .map(i => `${i.quantity} ${i.unit || i.description}`)
-                        .join(', ');
-
-                      return (
-                        <div
-                          key={job.id}
-                          onClick={() => setSelectedDrawerJob(job)}
-                          className="p-5 rounded-3xl bg-[#FDFBF7] border border-[#E8E2D5] hover:border-[#10271F]/40 shadow-hisaab-sm hover:shadow-hisaab-md transition-all cursor-pointer group"
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                            <div className="flex items-center space-x-3">
-                              <div className="w-9 h-9 rounded-xl bg-[#EFEAE2] text-[#10271F] flex items-center justify-center font-serif text-base font-bold">
-                                {job.customerName.charAt(0)}
-                              </div>
-                              <div>
-                                <h4 className="font-serif text-lg font-bold text-[#10271F] group-hover:text-[#E85B27] transition-colors">
-                                  {job.customerName}
-                                </h4>
-                                <span className="text-[11px] font-mono text-[#88857D]">
-                                  {job.customerPhone || 'Delhi-NCR'}
-                                </span>
-                              </div>
-                            </div>
-                            <div>{getStatusBadge(job.status, job.synced)}</div>
-                          </div>
-
-                          <div className="p-3 rounded-2xl bg-[#EFEAE2] text-xs font-mono text-[#17221D] flex items-center justify-between mb-3">
-                            <span className="font-medium truncate pr-2">{workSummary}</span>
-                            <span className="shrink-0 text-stone-500 text-[11px]">
-                              Due: {currentVer.completionDateDisplay}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#E8E2D5]">
-                            <span>Agreed: <strong>{formatINR(fin.totalConfirmedLabourPaise)}</strong></span>
-                            <span>Paid: <strong className="text-emerald-700">{formatINR(fin.totalPaymentsPaise)}</strong></span>
-                            <span className="text-[#E85B27] font-bold">
-                              Balance: {formatINR(fin.confirmedRemainingLabourPaise)}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {currentScreen === 'home' && activeNav !== 'overview' && (
-              <div className="max-w-5xl mx-auto">
-                <HomeScreen />
-              </div>
-            )}
-
-            {currentScreen === 'voice_capture' && <VoiceCaptureScreen />}
-            {currentScreen === 'agreement_review' && <AgreementReviewScreen />}
-            {currentScreen === 'customer_review' && <CustomerReviewScreen />}
-            {currentScreen === 'timeline' && <JobTimelineScreen />}
-            {currentScreen === 'qa_memory' && <VoiceQAModal />}
+                )}
+              </motion.div>
+            </AnimatePresence>
           </main>
         </div>
       </div>
-
-      {/* DETAIL DRAWER / MODAL FOR CLICKED AGREEMENT */}
-      <AnimatePresence>
-        {selectedDrawerJob && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#071E17]/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 text-left"
-          >
-            <motion.div
-              initial={{ scale: 0.95, y: 15 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 15 }}
-              className="bg-[#FDFBF7] rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-[#E8E2D5] shadow-2xl overflow-y-auto max-h-[90vh]"
-            >
-              <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D5] mb-4">
-                <div>
-                  <span className="text-[10px] font-mono text-[#88857D] uppercase tracking-wider block">
-                    Agreement Record Detail
-                  </span>
-                  <h3 className="font-serif text-2xl font-bold text-[#10271F]">
-                    {selectedDrawerJob.customerName}
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setSelectedDrawerJob(null)}
-                  className="p-1 rounded-full text-stone-400 hover:text-stone-700"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Detail Content */}
-              <div className="space-y-4 text-xs font-mono">
-                <div className="p-3.5 rounded-2xl bg-[#EFEAE2] border border-[#E8E2D5]">
-                  <span className="text-[10px] text-[#88857D] uppercase block mb-1">
-                    Agreed Scope:
-                  </span>
-                  <div className="space-y-1 font-sans font-medium text-sm text-[#10271F]">
-                    {selectedDrawerJob.versions[selectedDrawerJob.currentVersionIndex]?.workItems.map(
-                      (item, i) => (
-                        <div key={i}>
-                          • {item.quantity} {item.unit || item.description}
-                        </div>
-                      )
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="p-3 rounded-xl bg-[#EFEAE2]">
-                    <span className="text-[10px] text-[#88857D] block uppercase">Labour</span>
-                    <span className="font-serif text-lg font-bold text-[#10271F]">
-                      {formatINR(
-                        selectedDrawerJob.versions[selectedDrawerJob.currentVersionIndex]?.labourPaise ||
-                          0
-                      )}
-                    </span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#EFEAE2]">
-                    <span className="text-[10px] text-[#88857D] block uppercase">Advance</span>
-                    <span className="font-serif text-lg font-bold text-emerald-700">
-                      {formatINR(
-                        selectedDrawerJob.versions[selectedDrawerJob.currentVersionIndex]?.advancePaise ||
-                          0
-                      )}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[#10271F] text-[#F8F5EC] flex items-center justify-between">
-                  <span>Balance Due on Completion:</span>
-                  <span className="font-serif text-xl font-bold text-[#E85B27]">
-                    {formatINR(
-                      (selectedDrawerJob.versions[selectedDrawerJob.currentVersionIndex]?.labourPaise || 0) -
-                        (selectedDrawerJob.versions[selectedDrawerJob.currentVersionIndex]?.advancePaise || 0)
-                    )}
-                  </span>
-                </div>
-
-                <div className="pt-2 flex items-center space-x-2">
-                  <button
-                    onClick={() => {
-                      selectJob(selectedDrawerJob.id);
-                      setSelectedDrawerJob(null);
-                      navigate('agreement_review');
-                    }}
-                    className="flex-1 py-2.5 rounded-full bg-[#10271F] text-white font-mono text-xs font-bold flex items-center justify-center space-x-1"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Open Full Deed</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      selectJob(selectedDrawerJob.id);
-                      setSelectedDrawerJob(null);
-                      navigate('timeline');
-                    }}
-                    className="flex-1 py-2.5 rounded-full bg-[#EFEAE2] text-[#10271F] font-mono text-xs font-bold flex items-center justify-center space-x-1 border border-[#E8E2D5]"
-                  >
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>View Timeline</span>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

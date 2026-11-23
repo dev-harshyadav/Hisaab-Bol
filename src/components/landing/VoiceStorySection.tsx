@@ -28,12 +28,11 @@ export const VoiceStorySection: React.FC = () => {
             <span>Spoken Conversation to Immutable Deed</span>
           </div>
           <h2 className="font-serif text-4xl sm:text-6xl font-bold tracking-tight text-[#10271F] leading-[1.05]">
-            Ek baat kahi. <br />
-            <span className="italic font-normal text-[#E85B27]">Ek record ban gaya.</span>
+            Kaam bolkar hota hai. <br />
+            <span className="italic font-normal text-[#E85B27]">Kagaz par nahi.</span>
           </h2>
           <p className="font-sans text-sm sm:text-base text-[#17221D]/80 leading-relaxed">
-            From fragmented verbal discussions on dusty construction sites to an airtight, mutual
-            agreement that neither side forgets.
+            Spoken discussions on site turn into clear commitments. As words are exchanged, Hisaab Bol structures them into a mutual record.
           </p>
         </div>
 
@@ -91,7 +90,7 @@ export const VoiceStorySection: React.FC = () => {
                 transition={{ duration: 4, repeat: Infinity }}
                 className="absolute top-2 left-4 sm:left-12 p-3.5 rounded-2xl bg-[#10271F] text-[#F8F5EC] font-serif text-lg font-bold shadow-hisaab-md"
               >
-                “Sharma ji ke ghar…”
+                “3 fans lagane hain.”
               </motion.div>
 
               <motion.div
@@ -99,7 +98,7 @@ export const VoiceStorySection: React.FC = () => {
                 transition={{ duration: 5, repeat: Infinity, delay: 0.5 }}
                 className="absolute top-16 right-4 sm:right-16 p-3.5 rounded-2xl bg-[#E85B27] text-white font-serif text-lg font-bold shadow-hisaab-md"
               >
-                “3 fans lagane hain…”
+                “Labour ₹2,500.”
               </motion.div>
 
               <motion.div
@@ -107,7 +106,7 @@ export const VoiceStorySection: React.FC = () => {
                 transition={{ duration: 4.5, repeat: Infinity, delay: 1 }}
                 className="absolute bottom-16 left-6 sm:left-20 p-3.5 rounded-2xl bg-[#FDFBF7] border-2 border-[#10271F] text-[#10271F] font-serif text-lg font-bold shadow-hisaab-md"
               >
-                “Labour ₹2,500…”
+                “Material mera.”
               </motion.div>
 
               <motion.div
@@ -115,7 +114,7 @@ export const VoiceStorySection: React.FC = () => {
                 transition={{ duration: 6, repeat: Infinity, delay: 1.5 }}
                 className="absolute bottom-4 right-8 sm:right-24 p-3.5 rounded-2xl bg-[#F6A84B] text-[#10271F] font-serif text-lg font-bold shadow-hisaab-md"
               >
-                “Friday tak kaam…”
+                “Friday tak.”
               </motion.div>
 
               <div className="text-center z-10">
@@ -227,3 +226,4 @@ export const VoiceStorySection: React.FC = () => {
     </section>
   );
 };
+

@@ -18,10 +18,10 @@ import { speechService } from '../../utils/speech';
 import { sounds } from '../../utils/soundEffects';
 
 const FLOATING_FRAGMENTS = [
-  { text: '“3 fans lagane hain…”', x: '-left-4 sm:-left-12', y: 'top-6', delay: 0 },
-  { text: '“₹2,500 labour…”', x: '-right-4 sm:-right-8', y: 'top-16', delay: 1 },
-  { text: '“Material customer ka…”', x: '-left-2 sm:-left-8', y: 'bottom-20', delay: 2 },
-  { text: '“Friday tak kaam…”', x: '-right-2 sm:-right-12', y: 'bottom-8', delay: 3 },
+  { text: '“3 fans”', x: '-left-4 sm:-left-12', y: 'top-8', delay: 0 },
+  { text: '“₹2,500”', x: '-right-4 sm:-right-8', y: 'top-16', delay: 1 },
+  { text: '“Material customer ka”', x: '-left-2 sm:-left-8', y: 'bottom-20', delay: 2 },
+  { text: '“Friday”', x: '-right-2 sm:-right-12', y: 'bottom-8', delay: 3 },
 ];
 
 export const HeroSection: React.FC = () => {
@@ -92,20 +92,19 @@ export const HeroSection: React.FC = () => {
 
           {/* Supporting Copy */}
           <p className="font-sans text-base sm:text-lg text-[#17221D]/80 max-w-xl leading-relaxed">
-            Electricians work with their hands, not paperwork. Hisaab Bol turns spoken agreements
-            into clear, shared records that both the worker and customer can remember.
+            Work agreements shouldn’t disappear into conversations. Hisaab Bol turns spoken commitments into shared records.
           </p>
 
           {/* Action CTAs */}
           <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
             <button
-              onClick={() => enterWorkspace('voice_capture')}
+              onClick={handleHeroMicClick}
               className="group px-7 py-4 rounded-full bg-[#10271F] hover:bg-[#1E3B30] text-[#F8F5EC] font-sans font-bold text-sm sm:text-base flex items-center justify-center space-x-3 shadow-hisaab-md hover:shadow-glow-green transition-all transform active:scale-98"
             >
               <div className="w-7 h-7 rounded-full bg-[#E85B27] text-white flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Mic className="w-4 h-4" />
               </div>
-              <span>Bolkar agreement banayein</span>
+              <span>Try speaking</span>
               <ArrowRight className="w-4 h-4 text-[#F6A84B] group-hover:translate-x-1 transition-transform" />
             </button>
 
@@ -286,3 +285,4 @@ export const HeroSection: React.FC = () => {
     </section>
   );
 };
+

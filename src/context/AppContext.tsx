@@ -23,13 +23,19 @@ import { speechService } from '../utils/speech';
 import { sounds } from '../utils/soundEffects';
 import confetti from 'canvas-confetti';
 
-export type AppScreen =
-  | 'home'
-  | 'voice_capture'
-  | 'agreement_review'
-  | 'customer_review'
-  | 'timeline'
-  | 'qa_memory';
+export type WorkspacePage =
+  | 'overview'
+  | 'agreements'
+  | 'awaiting'
+  | 'changes'
+  | 'payments'
+  | 'voice_studio'
+  | 'memory'
+  | 'settings'
+  | 'deed_review'
+  | 'timeline_audit';
+
+export type AppScreen = WorkspacePage | 'home' | 'voice_capture' | 'agreement_review' | 'customer_review' | 'timeline' | 'qa_memory';
 
 export type AppView = 'landing' | 'workspace' | 'customer';
 
@@ -38,6 +44,7 @@ interface AppContextType {
   activeJobId: string | null;
   activeJob: Job | null;
   currentScreen: AppScreen;
+  workspacePage: WorkspacePage;
   currentView: AppView;
   isCustomerView: boolean;
   isOfflineSimulated: boolean;
@@ -51,8 +58,9 @@ interface AppContextType {
   
   // Navigation
   navigate: (screen: AppScreen) => void;
+  setWorkspacePage: (page: WorkspacePage) => void;
   setCurrentView: (view: AppView) => void;
-  enterWorkspace: (screen?: AppScreen) => void;
+  enterWorkspace: (pageOrScreen?: AppScreen, targetJobId?: string) => void;
   exitToLanding: () => void;
   selectJob: (jobId: string) => void;
   setIsCustomerView: (isCustomer: boolean) => void;
@@ -91,6 +99,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [jobs, setJobs] = useState<Job[]>(() => loadJobs());
   const [activeJobId, setActiveJobId] = useState<string | null>('job-sharma-ji-demo');
   const [currentScreen, setCurrentScreen] = useState<AppScreen>('home');
+  const [workspacePage, setWorkspacePage] = useState<WorkspacePage>('overview');
   const [currentView, setCurrentView] = useState<AppView>('landing');
   const [isCustomerView, setIsCustomerView] = useState<boolean>(false);
   const [isOfflineSimulated, setIsOfflineSimulated] = useState<boolean>(false);
@@ -106,11 +115,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash;
-      if (hash.startsWith('#customer-review')) {
+      const path = window.location.pathname;
+      if (hash.startsWith('#customer-review') || path.startsWith('/customer-review')) {
         setCurrentView('customer');
         setIsCustomerView(true);
-      } else if (hash === '#app' || hash === '#workspace') {
+      } else if (hash === '#app' || hash === '#workspace' || path === '/app' || hash.startsWith('#/app')) {
         setCurrentView('workspace');
+      } else if (hash === '' && (path === '/' || path === '')) {
+        setCurrentView('landing');
       }
     };
     handleHash();
@@ -125,16 +137,35 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const activeJob = jobs.find(j => j.id === activeJobId) || jobs[0] || null;
 
+  const normalizePage = (target?: AppScreen): WorkspacePage => {
+    if (!target) return 'overview';
+    if (target === 'home' || target === 'overview') return 'overview';
+    if (target === 'voice_capture' || target === 'voice_studio') return 'voice_studio';
+    if (target === 'agreement_review' || target === 'deed_review') return 'deed_review';
+    if (target === 'timeline' || target === 'timeline_audit') return 'timeline_audit';
+    if (target === 'qa_memory' || target === 'memory') return 'memory';
+    if (target === 'payments') return 'payments';
+    if (target === 'agreements') return 'agreements';
+    if (target === 'awaiting') return 'awaiting';
+    if (target === 'changes') return 'changes';
+    if (target === 'settings') return 'settings';
+    return 'overview';
+  };
+
   const navigate = (screen: AppScreen) => {
     stopSpeaking();
     setCurrentScreen(screen);
+    setWorkspacePage(normalizePage(screen));
   };
 
-  const enterWorkspace = (screen: AppScreen = 'home') => {
+  const enterWorkspace = (target?: AppScreen, targetJobId?: string) => {
     stopSpeaking();
-    setCurrentScreen(screen);
+    if (targetJobId) setActiveJobId(targetJobId);
+    const page = normalizePage(target);
+    setWorkspacePage(page);
+    setCurrentScreen(page);
     setCurrentView('workspace');
-    window.location.hash = '#workspace';
+    window.location.hash = '#app';
     sounds.playUpdate();
   };
 
@@ -729,7 +760,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       case 1: {
         setActiveJobId('job-sharma-ji-demo');
         setIsCustomerView(false);
-        setCurrentScreen('agreement_review');
+        setWorkspacePage('deed_review');
+        setCurrentScreen('deed_review');
         setDemoMessage('Step 1/8: Voice Agreement Created for Sharma ji (8 lights, 3 fans, ₹2,500 labour, Sunday deadline, ₹500 advance).');
         const readBack = 'Aath lights aur teen fans lagane hain. Labour ₹2,500 hai, material alag hai. ₹500 advance mila hai, labour ke ₹2,000 baaki hain. Kaam Sunday tak complete karna hai. Kya yeh sahi hai?';
         speakText(readBack);
@@ -737,7 +769,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       case 2: {
         setIsCustomerView(false);
-        setCurrentScreen('agreement_review');
+        setWorkspacePage('deed_review');
+        setCurrentScreen('deed_review');
         const speech = 'Nahi, teen nahi chaar fans.';
         setDemoMessage('Step 2/8: Spoken correction: "Nahi, teen nahi chaar fans". Notice only Fans changed from 3 to 4!');
         const { readBackText } = correctAgreementByVoice('job-sharma-ji-demo', speech);
@@ -747,14 +780,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       case 3: {
         setIsCustomerView(false);
         workerConfirmAgreement('job-sharma-ji-demo');
-        setCurrentScreen('agreement_review');
+        setWorkspacePage('deed_review');
+        setCurrentScreen('deed_review');
         setDemoMessage('Step 3/8: Electrician explicitly confirmed agreement. Status is now: "Awaiting Customer Confirmation". Share link created.');
         speakText('Electrician ne agreement confirm kar diya hai. Ab customer confirmation ka intezaar hai.');
         break;
       }
       case 4: {
         setIsCustomerView(true);
-        setCurrentScreen('customer_review');
+        setCurrentView('customer');
         setDemoMessage('Step 4/8: Switched to Customer Review. Sharma ji taps "Confirm Agreement". Status updates to "Both Confirmed"!');
         customerConfirmAgreement('job-sharma-ji-demo');
         speakText('Sharma ji ne hisaab approve kiya. Dono taraf se confirm ho gaya!');
@@ -762,7 +796,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       case 5: {
         setIsCustomerView(false);
-        setCurrentScreen('timeline');
+        setWorkspacePage('changes');
+        setCurrentScreen('changes');
         setDemoMessage('Step 5/8: Electrician proposes extra work: "Do extra sockets, ₹400 labour extra". Confirmed total remains ₹2,500 until approved.');
         proposeAdditionalWork('job-sharma-ji-demo', {
           description: '2 Extra Sockets Installation',
@@ -774,7 +809,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       case 6: {
         setIsCustomerView(true);
-        setCurrentScreen('customer_review');
+        setCurrentView('customer');
         setDemoMessage('Step 6/8: Customer approves extra sockets. Confirmed labour updates from ₹2,500 to ₹2,900. Balance becomes ₹2,400.');
         const currentJob = loadJobs().find(j => j.id === 'job-sharma-ji-demo') || activeJob;
         const pendingChg = currentJob?.proposedChanges.find(c => c.status === 'pending');
@@ -786,7 +821,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       case 7: {
         setIsCustomerView(false);
-        setCurrentScreen('timeline');
+        setWorkspacePage('payments');
+        setCurrentScreen('payments');
         setDemoMessage('Step 7/8: Electrician records payment: "Ek hazaar aur mile". Balance reduces from ₹2,400 to ₹1,400!');
         recordPayment('job-sharma-ji-demo', 100000, 'Second payment received at site', 'Ek hazaar aur mile.');
         speakText('₹1,000 payment record ho gaya. Total payment ₹1,500 ho gaya hai.');
@@ -794,7 +830,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       case 8: {
         setIsCustomerView(false);
-        setCurrentScreen('qa_memory');
+        setWorkspacePage('memory');
+        setCurrentScreen('memory');
         setDemoMessage('Step 8/8: Query: "Kitna baaki hai?". System retrieves stored agreement records & answers: "₹1,400 labour balance baaki hai."');
         const finalAnswer = '₹1,400 labour balance baaki hai.';
         speakText(finalAnswer);
@@ -827,6 +864,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         activeJobId,
         activeJob,
         currentScreen,
+        workspacePage,
+        setWorkspacePage,
         currentView,
         isCustomerView,
         isOfflineSimulated,

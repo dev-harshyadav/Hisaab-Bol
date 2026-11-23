@@ -214,3 +214,4 @@ export const VoiceQuerySection: React.FC = () => {
     </section>
   );
 };
+

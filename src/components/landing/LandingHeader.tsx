@@ -65,37 +65,37 @@ export const LandingHeader: React.FC = () => {
         {/* Right: Navigation Links & Actions */}
         <div className="hidden md:flex items-center space-x-6 text-xs font-mono font-medium text-[#17221D]/80">
           <button
+            onClick={() => scrollToSection('demo')}
+            className="hover:text-[#E85B27] transition-colors"
+          >
+            Product
+          </button>
+          <button
             onClick={() => scrollToSection('how-it-works')}
             className="hover:text-[#E85B27] transition-colors"
           >
             How it works
           </button>
           <button
-            onClick={() => scrollToSection('story')}
+            onClick={() => scrollToSection('problem')}
             className="hover:text-[#E85B27] transition-colors"
           >
-            Why Hisaab Bol
-          </button>
-          <button
-            onClick={() => scrollToSection('demo')}
-            className="hover:text-[#E85B27] transition-colors"
-          >
-            Interactive Demo
+            Impact
           </button>
           <button
             onClick={startGuidedDemo}
             className="flex items-center space-x-1 text-[#E85B27] hover:text-[#c5491c] font-bold transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Try Demo</span>
+            <span>Try demo</span>
           </button>
 
           {/* Primary CTA: Enter Workspace */}
           <button
-            onClick={() => enterWorkspace('home')}
+            onClick={() => enterWorkspace('overview')}
             className="px-4 py-2 rounded-full bg-[#10271F] hover:bg-[#1E3B30] text-[#F8F5EC] font-sans font-bold text-xs flex items-center space-x-1.5 shadow-hisaab-sm hover:shadow-glow-green transition-all"
           >
-            <span>Enter Workspace</span>
+            <span>Enter workspace</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -130,34 +130,34 @@ export const LandingHeader: React.FC = () => {
             <span>Built for Independent Electricians</span>
           </div>
           <button
+            onClick={() => scrollToSection('demo')}
+            className="block w-full text-left py-2 text-[#17221D] font-medium"
+          >
+            Product
+          </button>
+          <button
             onClick={() => scrollToSection('how-it-works')}
             className="block w-full text-left py-2 text-[#17221D] font-medium"
           >
             How it works
           </button>
           <button
-            onClick={() => scrollToSection('story')}
+            onClick={() => scrollToSection('problem')}
             className="block w-full text-left py-2 text-[#17221D] font-medium"
           >
-            Why Hisaab Bol
-          </button>
-          <button
-            onClick={() => scrollToSection('demo')}
-            className="block w-full text-left py-2 text-[#17221D] font-medium"
-          >
-            Interactive Demo
+            Impact
           </button>
           <button
             onClick={startGuidedDemo}
             className="block w-full text-left py-2 text-[#E85B27] font-bold"
           >
-            ✦ Launch Guided Demo
+            ✦ Try demo
           </button>
           <button
-            onClick={() => enterWorkspace('home')}
+            onClick={() => enterWorkspace('overview')}
             className="w-full py-3 rounded-full bg-[#10271F] text-[#F8F5EC] font-bold flex items-center justify-center space-x-2 shadow-hisaab-sm"
           >
-            <span>Open Dedicated Workspace</span>
+            <span>Enter workspace</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </motion.div>
@@ -165,3 +165,4 @@ export const LandingHeader: React.FC = () => {
     </header>
   );
 };
+
