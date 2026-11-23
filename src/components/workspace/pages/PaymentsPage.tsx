@@ -170,7 +170,7 @@ export const PaymentsPage: React.FC = () => {
                   <select
                     value={selectedJobId}
                     onChange={e => setSelectedJobId(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-emerald-300 text-[#10271F] font-sans font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    className="w-full p-3 rounded-xl bg-white border border-emerald-300 text-[#10271F] font-sans font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 min-h-[44px]"
                   >
                     {jobs.map(j => (
                       <option key={j.id} value={j.id}>
@@ -186,10 +186,11 @@ export const PaymentsPage: React.FC = () => {
                   </label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     value={paymentAmount}
                     onChange={e => setPaymentAmount(e.target.value)}
                     placeholder="e.g. 1000"
-                    className="w-full p-2.5 rounded-xl bg-white border border-emerald-300 text-[#10271F] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    className="w-full p-3 rounded-xl bg-white border border-emerald-300 text-[#10271F] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600 min-h-[44px]"
                   />
                 </div>
               </div>
@@ -203,21 +204,21 @@ export const PaymentsPage: React.FC = () => {
                   value={paymentNotes}
                   onChange={e => setPaymentNotes(e.target.value)}
                   placeholder="e.g. Cash received at site / UPI transaction"
-                  className="w-full p-2.5 rounded-xl bg-white border border-emerald-300 text-[#10271F] font-sans font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  className="w-full p-3 rounded-xl bg-white border border-emerald-300 text-[#10271F] font-sans font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 min-h-[44px]"
                 />
               </div>
 
-              <div className="flex items-center space-x-2 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono font-bold text-xs shadow-hisaab-sm"
+                  className="px-6 py-3 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono font-bold text-xs shadow-hisaab-sm touch-target flex items-center justify-center"
                 >
                   Confirm & Save Payment
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsRecordingPayment(false)}
-                  className="px-4 py-2.5 rounded-full bg-white text-stone-600 font-mono text-xs border border-emerald-300"
+                  className="px-4 py-3 rounded-full bg-white text-stone-600 font-mono text-xs border border-emerald-300 touch-target flex items-center justify-center"
                 >
                   Cancel
                 </button>

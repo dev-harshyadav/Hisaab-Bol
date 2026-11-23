@@ -129,17 +129,17 @@ export const TimelineSection: React.FC = () => {
 
                 {/* Interactive Action Buttons */}
                 {amendmentStatus === 'pending' ? (
-                  <div className="flex items-center space-x-2 pt-2 border-t border-purple-200">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-purple-200">
                     <button
                       onClick={handleApprove}
-                      className="px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-xs font-bold flex items-center space-x-1 shadow-sm"
+                      className="px-4 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center space-x-1.5 shadow-sm touch-target"
                     >
-                      <ThumbsUp className="w-3 h-3" />
+                      <ThumbsUp className="w-3.5 h-3.5" />
                       <span>Approve (+₹400)</span>
                     </button>
                     <button
                       onClick={handleReject}
-                      className="px-4 py-2 rounded-full bg-paper-light hover:bg-stone-200 text-stone-700 font-mono text-xs font-medium border border-paper-border"
+                      className="px-4 py-2.5 rounded-full bg-white hover:bg-stone-200 text-stone-700 font-mono text-xs font-medium border border-purple-200 touch-target flex items-center justify-center"
                     >
                       Decline
                     </button>

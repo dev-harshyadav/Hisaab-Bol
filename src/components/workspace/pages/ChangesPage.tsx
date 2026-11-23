@@ -119,10 +119,11 @@ export const ChangesPage: React.FC = () => {
                   </label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     value={labourAmount}
                     onChange={e => setLabourAmount(e.target.value)}
                     placeholder="e.g. 400"
-                    className="w-full p-2.5 rounded-xl bg-white border border-purple-200 text-[#10271F] font-bold focus:outline-none focus:ring-2 focus:ring-purple-600"
+                    className="w-full p-3 rounded-xl bg-white border border-purple-200 text-[#10271F] font-bold focus:outline-none focus:ring-2 focus:ring-purple-600 min-h-[44px]"
                   />
                 </div>
               </div>
@@ -136,7 +137,7 @@ export const ChangesPage: React.FC = () => {
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   placeholder="e.g. 2 Extra Power Sockets for AC line"
-                  className="w-full p-2.5 rounded-xl bg-white border border-purple-200 text-[#10271F] font-sans font-medium focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  className="w-full p-3 rounded-xl bg-white border border-purple-200 text-[#10271F] font-sans font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 min-h-[44px]"
                 />
               </div>
 
@@ -149,21 +150,21 @@ export const ChangesPage: React.FC = () => {
                   value={transcript}
                   onChange={e => setTranscript(e.target.value)}
                   placeholder="e.g. Do extra sockets lagane hain, chaar sau labour extra."
-                  className="w-full p-2.5 rounded-xl bg-white border border-purple-200 text-[#10271F] italic focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  className="w-full p-3 rounded-xl bg-white border border-purple-200 text-[#10271F] italic focus:outline-none focus:ring-2 focus:ring-purple-600 min-h-[44px]"
                 />
               </div>
 
-              <div className="flex items-center space-x-2 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full bg-purple-700 hover:bg-purple-600 text-white font-mono font-bold text-xs"
+                  className="px-6 py-3 rounded-full bg-purple-700 hover:bg-purple-600 text-white font-mono font-bold text-xs touch-target flex items-center justify-center"
                 >
                   Submit Proposal
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsProposing(false)}
-                  className="px-4 py-2.5 rounded-full bg-white text-stone-600 font-mono text-xs border border-purple-200"
+                  className="px-4 py-3 rounded-full bg-white text-stone-600 font-mono text-xs border border-purple-200 touch-target flex items-center justify-center"
                 >
                   Cancel
                 </button>

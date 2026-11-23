@@ -94,11 +94,11 @@ export const AgreementsPage: React.FC = () => {
       </div>
 
       {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5]">
-        <div className="flex items-center space-x-1 font-mono text-xs overflow-x-auto pb-1 sm:pb-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2.5 sm:p-3 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5]">
+        <div className="flex items-center space-x-1.5 font-mono text-xs overflow-x-auto no-scrollbar py-1">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap touch-target flex items-center justify-center ${
               statusFilter === 'all'
                 ? 'bg-[#10271F] text-[#F8F5EC] font-bold'
                 : 'text-[#17221D] hover:bg-[#EFEAE2]'
@@ -108,7 +108,7 @@ export const AgreementsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('confirmed')}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap touch-target flex items-center justify-center ${
               statusFilter === 'confirmed'
                 ? 'bg-[#10271F] text-[#F8F5EC] font-bold'
                 : 'text-[#17221D] hover:bg-[#EFEAE2]'
@@ -118,7 +118,7 @@ export const AgreementsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('awaiting')}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap touch-target flex items-center justify-center ${
               statusFilter === 'awaiting'
                 ? 'bg-[#10271F] text-[#F8F5EC] font-bold'
                 : 'text-[#17221D] hover:bg-[#EFEAE2]'
@@ -128,7 +128,7 @@ export const AgreementsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('changes')}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap touch-target flex items-center justify-center ${
               statusFilter === 'changes'
                 ? 'bg-[#10271F] text-[#F8F5EC] font-bold'
                 : 'text-[#17221D] hover:bg-[#EFEAE2]'
@@ -142,10 +142,10 @@ export const AgreementsPage: React.FC = () => {
           <Search className="w-3.5 h-3.5 text-[#88857D] absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search by customer name..."
+            placeholder="Search customer name..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="pl-8 pr-3 py-1.5 rounded-full text-xs font-sans bg-[#EFEAE2] border border-[#E8E2D5] focus:outline-none focus:ring-2 focus:ring-[#10271F] w-full sm:w-56"
+            className="pl-8 pr-3 py-2 rounded-full text-xs font-sans bg-[#EFEAE2] border border-[#E8E2D5] focus:outline-none focus:ring-2 focus:ring-[#10271F] w-full sm:w-56"
           />
         </div>
       </div>
@@ -193,14 +193,14 @@ export const AgreementsPage: React.FC = () => {
                 </span>
               </div>
 
-              {/* Financial Row */}
-              <div className="flex items-center justify-between text-xs font-mono pt-3 border-t border-[#E8E2D5]">
+              {/* Financial Row (Responsive Grid on Mobile, Flex Row on Desktop) */}
+              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 text-xs font-mono pt-3 border-t border-[#E8E2D5]">
                 <span>Agreed: <strong>{formatINR(fin.totalConfirmedLabourPaise)}</strong></span>
                 <span>Paid: <strong className="text-emerald-700">{formatINR(fin.totalPaymentsPaise)}</strong></span>
                 <span className="text-[#E85B27] font-bold">
-                  Remaining Balance: {formatINR(fin.confirmedRemainingLabourPaise)}
+                  Bal: {formatINR(fin.confirmedRemainingLabourPaise)}
                 </span>
-                <span className="text-[#10271F] font-bold group-hover:underline flex items-center space-x-1">
+                <span className="text-[#10271F] font-bold group-hover:underline flex items-center justify-end sm:justify-start space-x-1">
                   <span>View Deed</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>
@@ -216,22 +216,22 @@ export const AgreementsPage: React.FC = () => {
         )}
       </div>
 
-      {/* DETAIL MODAL / DRAWER */}
+      {/* DETAIL MODAL / BOTTOM SHEET */}
       <AnimatePresence>
         {selectedDrawerJob && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#071E17]/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 text-left"
+            className="fixed inset-0 bg-[#071E17]/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
           >
             <motion.div
-              initial={{ scale: 0.95, y: 15 }}
+              initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 15 }}
-              className="bg-[#FDFBF7] rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-[#E8E2D5] shadow-2xl overflow-y-auto max-h-[90vh]"
+              exit={{ scale: 0.95, y: 20 }}
+              className="bg-[#FDFBF7] rounded-t-3xl sm:rounded-3xl p-5 sm:p-8 max-w-lg w-full border border-[#E8E2D5] shadow-2xl overflow-y-auto max-h-[85vh] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D5] mb-4">
+              <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E2D5] mb-4">
                 <div>
                   <span className="text-[10px] font-mono text-[#88857D] uppercase tracking-wider block">
                     Agreement Record Detail
@@ -242,7 +242,8 @@ export const AgreementsPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setSelectedDrawerJob(null)}
-                  className="p-1 rounded-full text-stone-400 hover:text-stone-700"
+                  className="w-10 h-10 rounded-full bg-[#EFEAE2] flex items-center justify-center text-stone-600 hover:text-stone-900 touch-target"
+                  aria-label="Close details"
                 >
                   <X className="w-5 h-5" />
                 </button>

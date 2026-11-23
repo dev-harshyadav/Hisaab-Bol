@@ -52,67 +52,73 @@ export const OverviewPage: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-8 text-left">
       {/* 1. Welcoming Hero Banner with Voice Action */}
-      <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#FDFBF7] via-[#F8F5EC] to-[#EFEAE2] border border-[#E8E2D5] shadow-hisaab-md relative overflow-hidden">
+      <div className="rounded-3xl p-4 sm:p-8 bg-gradient-to-br from-[#FDFBF7] via-[#F8F5EC] to-[#EFEAE2] border border-[#E8E2D5] shadow-hisaab-md relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-[#E85B27]/10 via-[#F6A84B]/10 to-transparent rounded-full filter blur-3xl pointer-events-none" />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 relative z-10">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-[#E85B27] font-bold uppercase tracking-wider mb-2">
+            <div className="flex items-center space-x-2 text-xs font-mono text-[#E85B27] font-bold uppercase tracking-wider mb-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Electrician Workspace • Delhi-NCR</span>
             </div>
-            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#10271F] tracking-tight">
+            <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-[#10271F] tracking-tight">
               Good morning, Rajesh.
             </h1>
-            <p className="font-sans text-sm sm:text-base text-[#17221D]/80 mt-1 max-w-xl">
+            <p className="font-sans text-xs sm:text-sm lg:text-base text-[#17221D]/80 mt-1 max-w-xl">
               Your agreements are tracked, confirmed, and remembered. No verbal confusion on site.
             </p>
           </div>
 
           <button
             onClick={() => enterWorkspace('voice_studio')}
-            className="px-6 py-4 rounded-full bg-[#E85B27] hover:bg-[#c5491c] text-white font-mono font-bold text-xs sm:text-sm flex items-center justify-center space-x-2.5 shadow-hisaab-md hover:shadow-glow-orange transition-all shrink-0 active:scale-98"
+            className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 rounded-full bg-[#E85B27] hover:bg-[#c5491c] text-white font-mono font-bold text-xs sm:text-sm flex items-center justify-center space-x-2.5 shadow-hisaab-md hover:shadow-glow-orange transition-all shrink-0 active:scale-98 touch-target"
           >
-            <Mic className="w-4 h-4" />
+            <Mic className="w-4 h-4 shrink-0" />
             <span>Bolkar naya agreement banayein</span>
           </button>
         </div>
 
-        {/* 3 Key Financial Aggregates */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-6 border-t border-[#E8E2D5]">
-          <div className="p-4 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-sm">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#88857D] block mb-1">
-              Total Labour Agreed
-            </span>
-            <span className="font-serif text-2xl sm:text-3xl font-bold text-[#10271F]">
-              {formatINR(aggregates.totalAgreed)}
-            </span>
-            <span className="text-[11px] font-mono text-[#88857D] block mt-1">
-              Across {jobs.length} jobs
-            </span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-sm">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#88857D] block mb-1">
-              Payments Received
-            </span>
-            <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-800">
-              {formatINR(aggregates.totalReceived)}
-            </span>
-            <span className="text-[11px] font-mono text-emerald-700 block mt-1">
-              Confirmed on site
-            </span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-[#10271F] text-[#F8F5EC] border border-[#1E3B30] shadow-hisaab-md">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#F6A84B] block mb-1">
-              Outstanding Balance
-            </span>
-            <span className="font-serif text-2xl sm:text-3xl font-bold text-[#E85B27]">
+        {/* 3 Key Financial Aggregates - Highlight Outstanding Balance */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#E8E2D5]">
+          {/* Outstanding Balance highlighted first or most prominent */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#10271F] text-[#F8F5EC] border border-[#1E3B30] shadow-hisaab-md order-first sm:order-last">
+            <div className="flex items-center justify-between text-[#F6A84B] mb-1">
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold">
+                Outstanding Balance Due
+              </span>
+              <span className="text-[10px] font-mono bg-[#E85B27] text-white px-2 py-0.5 rounded-full font-bold">
+                Payable
+              </span>
+            </div>
+            <span className="font-serif text-3xl sm:text-4xl font-bold text-[#E85B27] block">
               {formatINR(aggregates.totalBalance)}
             </span>
             <span className="text-[11px] font-mono text-[#CADBD0] block mt-1">
               Due upon job completion
+            </span>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-sm">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#88857D] block mb-1 font-bold">
+              Total Labour Agreed
+            </span>
+            <span className="font-serif text-2xl sm:text-3xl font-bold text-[#10271F] block">
+              {formatINR(aggregates.totalAgreed)}
+            </span>
+            <span className="text-[11px] font-mono text-[#88857D] block mt-1">
+              Across {jobs.length} recorded jobs
+            </span>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-sm">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#88857D] block mb-1 font-bold">
+              Payments Received
+            </span>
+            <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-800 block">
+              {formatINR(aggregates.totalReceived)}
+            </span>
+            <span className="text-[11px] font-mono text-emerald-700 block mt-1">
+              Confirmed on site
             </span>
           </div>
         </div>

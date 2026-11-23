@@ -37,43 +37,43 @@ export const VoiceStorySection: React.FC = () => {
         </div>
 
         {/* 3-Step Interactive Stage Controller */}
-        <div className="flex items-center justify-center space-x-2 mb-12">
+        <div className="flex items-center justify-center space-x-1.5 sm:space-x-2 mb-8 sm:mb-12 overflow-x-auto no-scrollbar py-1">
           <button
             onClick={() => setActiveStage(1)}
-            className={`px-4 py-2 rounded-full text-xs font-mono font-bold transition-all border ${
+            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-mono font-bold transition-all border shrink-0 touch-target ${
               activeStage === 1
                 ? 'bg-[#10271F] text-[#F8F5EC] border-[#10271F] shadow-hisaab-sm'
                 : 'bg-[#FDFBF7] text-[#88857D] border-[#E8E2D5] hover:text-[#17221D]'
             }`}
           >
-            Stage 1: Speech Fragments
+            <span className="hidden sm:inline">Stage 1: </span>Speech
           </button>
           <span className="text-stone-300">→</span>
           <button
             onClick={() => setActiveStage(2)}
-            className={`px-4 py-2 rounded-full text-xs font-mono font-bold transition-all border ${
+            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-mono font-bold transition-all border shrink-0 touch-target ${
               activeStage === 2
                 ? 'bg-[#10271F] text-[#F8F5EC] border-[#10271F] shadow-hisaab-sm'
                 : 'bg-[#FDFBF7] text-[#88857D] border-[#E8E2D5] hover:text-[#17221D]'
             }`}
           >
-            Stage 2: AI Understanding
+            <span className="hidden sm:inline">Stage 2: </span>Understanding
           </button>
           <span className="text-stone-300">→</span>
           <button
             onClick={() => setActiveStage(3)}
-            className={`px-4 py-2 rounded-full text-xs font-mono font-bold transition-all border ${
+            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-mono font-bold transition-all border shrink-0 touch-target ${
               activeStage === 3
                 ? 'bg-[#10271F] text-[#F8F5EC] border-[#10271F] shadow-hisaab-sm'
                 : 'bg-[#FDFBF7] text-[#88857D] border-[#E8E2D5] hover:text-[#17221D]'
             }`}
           >
-            Stage 3: Shared Agreement
+            <span className="hidden sm:inline">Stage 3: </span>Agreement
           </button>
         </div>
 
         {/* Animated Dynamic Transformation Canvas */}
-        <div className="relative min-h-[380px] sm:min-h-[420px] rounded-3xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-lg p-6 sm:p-12 flex items-center justify-center overflow-hidden">
+        <div className="relative min-h-[340px] sm:min-h-[420px] rounded-3xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-lg p-4 sm:p-12 flex items-center justify-center overflow-hidden">
           {/* Subtle noise */}
           <div className="absolute inset-0 bg-paper-dots opacity-60 pointer-events-none" />
 
@@ -86,9 +86,9 @@ export const VoiceStorySection: React.FC = () => {
               className="relative w-full max-w-xl h-72 flex items-center justify-center"
             >
               <motion.div
-                animate={{ y: [0, -10, 0] }}
+                animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 4, repeat: Infinity }}
-                className="absolute top-2 left-4 sm:left-12 p-3.5 rounded-2xl bg-[#10271F] text-[#F8F5EC] font-serif text-lg font-bold shadow-hisaab-md"
+                className="absolute top-2 left-2 sm:left-12 p-2.5 sm:p-3.5 rounded-2xl bg-[#10271F] text-[#F8F5EC] font-serif text-sm sm:text-lg font-bold shadow-hisaab-md"
               >
                 “3 fans lagane hain.”
               </motion.div>
@@ -96,7 +96,7 @@ export const VoiceStorySection: React.FC = () => {
               <motion.div
                 animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 5, repeat: Infinity, delay: 0.5 }}
-                className="absolute top-16 right-4 sm:right-16 p-3.5 rounded-2xl bg-[#E85B27] text-white font-serif text-lg font-bold shadow-hisaab-md"
+                className="absolute top-16 right-2 sm:right-16 p-2.5 sm:p-3.5 rounded-2xl bg-[#E85B27] text-white font-serif text-sm sm:text-lg font-bold shadow-hisaab-md"
               >
                 “Labour ₹2,500.”
               </motion.div>
@@ -104,24 +104,24 @@ export const VoiceStorySection: React.FC = () => {
               <motion.div
                 animate={{ y: [0, -6, 0] }}
                 transition={{ duration: 4.5, repeat: Infinity, delay: 1 }}
-                className="absolute bottom-16 left-6 sm:left-20 p-3.5 rounded-2xl bg-[#FDFBF7] border-2 border-[#10271F] text-[#10271F] font-serif text-lg font-bold shadow-hisaab-md"
+                className="absolute bottom-16 left-3 sm:left-20 p-2.5 sm:p-3.5 rounded-2xl bg-[#FDFBF7] border-2 border-[#10271F] text-[#10271F] font-serif text-sm sm:text-lg font-bold shadow-hisaab-md"
               >
                 “Material mera.”
               </motion.div>
 
               <motion.div
-                animate={{ y: [0, 10, 0] }}
+                animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 6, repeat: Infinity, delay: 1.5 }}
-                className="absolute bottom-4 right-8 sm:right-24 p-3.5 rounded-2xl bg-[#F6A84B] text-[#10271F] font-serif text-lg font-bold shadow-hisaab-md"
+                className="absolute bottom-4 right-3 sm:right-24 p-2.5 sm:p-3.5 rounded-2xl bg-[#F6A84B] text-[#10271F] font-serif text-sm sm:text-lg font-bold shadow-hisaab-md"
               >
                 “Friday tak.”
               </motion.div>
 
               <div className="text-center z-10">
-                <div className="w-16 h-16 rounded-full bg-[#10271F]/5 border border-[#10271F]/10 flex items-center justify-center mx-auto mb-2">
-                  <Mic className="w-8 h-8 text-[#E85B27]" />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#10271F]/5 border border-[#10271F]/10 flex items-center justify-center mx-auto mb-2">
+                  <Mic className="w-6 h-6 sm:w-8 sm:h-8 text-[#E85B27]" />
                 </div>
-                <span className="text-xs font-mono text-[#88857D]">
+                <span className="text-[11px] sm:text-xs font-mono text-[#88857D]">
                   Fragmented Spoken Words Floating
                 </span>
               </div>

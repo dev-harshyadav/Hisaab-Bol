@@ -159,7 +159,7 @@ export const AgreementReviewScreen: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="p-4 rounded-3xl bg-blue-50 border border-blue-200 text-blue-950 flex items-center justify-between shadow-paper-sm">
+          <div className="p-4 rounded-3xl bg-blue-50 border border-blue-200 text-blue-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-paper-sm">
             <div className="flex items-center space-x-3">
               <AlertCircle className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
@@ -167,10 +167,17 @@ export const AgreementReviewScreen: React.FC = () => {
                   Awaiting Worker Confirmation
                 </h4>
                 <p className="text-xs text-blue-800 mt-0.5">
-                  Spoken terms extracted. Tap "Sahi Hai (Confirm)" below to finalize worker confirmation.
+                  Spoken terms extracted. Tap "Sahi Hai" to confirm agreement deed.
                 </p>
               </div>
             </div>
+            <button
+              onClick={() => workerConfirmAgreement(activeJob.id)}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center space-x-1.5 shrink-0 touch-target shadow-paper-sm active:scale-95"
+            >
+              <Check className="w-3.5 h-3.5 stroke-[3]" />
+              <span>Sahi Hai (Confirm)</span>
+            </button>
           </div>
         )}
       </div>

@@ -160,7 +160,7 @@ export const VoiceQuerySection: React.FC = () => {
           </div>
 
           {/* RIGHT: ANIMATED SPOKEN ANSWER CARD */}
-          <div className="lg:col-span-7 p-6 sm:p-10 rounded-3xl bg-[#FDFBF7] border-2 border-[#10271F] shadow-hisaab-xl relative overflow-hidden">
+          <div className="lg:col-span-7 p-4 sm:p-8 rounded-3xl bg-[#FDFBF7] border-2 border-[#10271F] shadow-hisaab-xl relative overflow-hidden">
             <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D5] mb-6">
               <span className="text-xs font-mono font-bold text-[#E85B27] uppercase tracking-wider">
                 System Spoken Retrieval Answer

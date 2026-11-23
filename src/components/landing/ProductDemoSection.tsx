@@ -78,19 +78,19 @@ export const ProductDemoSection: React.FC = () => {
           </div>
 
           {/* Interactive Play Controls */}
-          <div className="flex items-center space-x-3">
+          <div className="w-full sm:w-auto flex items-center space-x-2.5">
             <button
               onClick={handlePlayInteraction}
               disabled={isPlaying}
-              className="px-6 py-3.5 rounded-full bg-[#E85B27] hover:bg-[#c5491c] disabled:opacity-50 text-white font-mono font-bold text-xs sm:text-sm flex items-center space-x-2 shadow-hisaab-md hover:shadow-glow-orange transition-all"
+              className="flex-1 sm:flex-initial px-5 sm:px-6 py-3.5 rounded-full bg-[#E85B27] hover:bg-[#c5491c] disabled:opacity-50 text-white font-mono font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-hisaab-md hover:shadow-glow-orange transition-all touch-target"
             >
-              <Play className="w-4 h-4 fill-current" />
+              <Play className="w-4 h-4 fill-current shrink-0" />
               <span>{isPlaying ? 'Processing Speech...' : 'Play the interaction'}</span>
             </button>
 
             <button
               onClick={handleReset}
-              className="p-3.5 rounded-full bg-[#FDFBF7] hover:bg-[#EFEAE2] border border-[#E8E2D5] text-[#17221D] shadow-hisaab-sm transition-all"
+              className="w-12 h-12 rounded-full bg-[#FDFBF7] hover:bg-[#EFEAE2] border border-[#E8E2D5] text-[#17221D] shadow-hisaab-sm transition-all flex items-center justify-center shrink-0 touch-target"
               title="Reset demonstration"
             >
               <RotateCcw className="w-4 h-4" />
@@ -99,9 +99,9 @@ export const ProductDemoSection: React.FC = () => {
         </div>
 
         {/* Oversized Side-by-Side Interactive Canvas */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
           {/* LEFT: SPEECH INPUT SIDE */}
-          <div className="lg:col-span-6 p-6 sm:p-10 rounded-3xl bg-[#10271F] text-[#F8F5EC] border border-[#1E3B30] shadow-hisaab-xl flex flex-col justify-between relative overflow-hidden text-left">
+          <div className="lg:col-span-6 p-4 sm:p-8 rounded-3xl bg-[#10271F] text-[#F8F5EC] border border-[#1E3B30] shadow-hisaab-xl flex flex-col justify-between relative overflow-hidden text-left">
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#E85B27]/10 rounded-full filter blur-3xl pointer-events-none" />
 
             <div>
@@ -154,7 +154,7 @@ export const ProductDemoSection: React.FC = () => {
           </div>
 
           {/* RIGHT: STRUCTURED AGREEMENT SIDE */}
-          <div className="lg:col-span-6 p-6 sm:p-10 rounded-3xl bg-[#FDFBF7] text-[#17221D] border-2 border-[#10271F] shadow-hisaab-xl flex flex-col justify-between text-left relative overflow-hidden">
+          <div className="lg:col-span-6 p-4 sm:p-8 rounded-3xl bg-[#FDFBF7] text-[#17221D] border-2 border-[#10271F] shadow-hisaab-xl flex flex-col justify-between text-left relative overflow-hidden">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D5] mb-6">
                 <span className="text-xs font-mono font-bold text-[#E85B27] uppercase tracking-wider">

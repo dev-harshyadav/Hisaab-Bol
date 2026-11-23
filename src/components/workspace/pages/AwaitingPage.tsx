@@ -113,11 +113,11 @@ export const AwaitingPage: React.FC = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex flex-wrap items-center gap-2 pt-2">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 pt-2">
                   {isWorkerPending && (
                     <button
                       onClick={() => workerConfirmAgreement(job.id)}
-                      className="px-5 py-2.5 rounded-full bg-[#10271F] hover:bg-[#1E3B30] text-white font-mono text-xs font-bold flex items-center space-x-1.5 shadow-hisaab-sm"
+                      className="px-5 py-3 rounded-full bg-[#10271F] hover:bg-[#1E3B30] text-white font-mono text-xs font-bold flex items-center justify-center space-x-1.5 shadow-hisaab-sm touch-target"
                     >
                       <CheckCircle2 className="w-4 h-4 text-[#F6A84B]" />
                       <span>Confirm as Electrician</span>
@@ -126,7 +126,7 @@ export const AwaitingPage: React.FC = () => {
 
                   <button
                     onClick={() => handleCopyLink(job.id, job.shareToken)}
-                    className="px-4 py-2.5 rounded-full bg-[#EFEAE2] hover:bg-stone-200 text-[#17221D] font-mono text-xs font-semibold flex items-center space-x-1.5 border border-[#E8E2D5]"
+                    className="px-4 py-3 rounded-full bg-[#EFEAE2] hover:bg-stone-200 text-[#17221D] font-mono text-xs font-semibold flex items-center justify-center space-x-1.5 border border-[#E8E2D5] touch-target"
                   >
                     {copiedId === job.id ? (
                       <>
@@ -143,7 +143,7 @@ export const AwaitingPage: React.FC = () => {
 
                   <button
                     onClick={() => handlePreviewCustomer(job.id)}
-                    className="px-4 py-2.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-mono text-xs font-bold flex items-center space-x-1.5 border border-emerald-300"
+                    className="px-4 py-3 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-mono text-xs font-bold flex items-center justify-center space-x-1.5 border border-emerald-300 touch-target"
                   >
                     <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Customer Link Preview</span>
@@ -151,7 +151,7 @@ export const AwaitingPage: React.FC = () => {
 
                   <button
                     onClick={() => enterWorkspace('deed_review', job.id)}
-                    className="px-4 py-2.5 rounded-full bg-[#FDFBF7] text-[#17221D] font-mono text-xs font-semibold border border-[#E8E2D5] ml-auto hover:bg-[#EFEAE2]"
+                    className="px-4 py-3 rounded-full bg-[#FDFBF7] text-[#17221D] font-mono text-xs font-semibold border border-[#E8E2D5] sm:ml-auto hover:bg-[#EFEAE2] touch-target text-center"
                   >
                     <span>Open Deed →</span>
                   </button>

@@ -98,25 +98,25 @@ export const CustomerReviewScreen: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-32">
+    <div className="max-w-2xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28">
       {/* Customer Mode Pill Bar */}
-      <div className="p-3 rounded-2xl bg-emerald-900 text-paper-light mb-5 flex items-center justify-between text-xs font-mono shadow-paper-sm">
+      <div className="p-3 rounded-2xl bg-emerald-900 text-paper-light mb-4 sm:mb-5 flex items-center justify-between text-xs font-mono shadow-paper-sm">
         <div className="flex items-center space-x-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-300" />
-          <span className="font-bold">Customer Review Link Preview</span>
-          <span className="text-[10px] bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-full">
+          <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+          <span className="font-bold truncate">Customer Review Link</span>
+          <span className="text-[10px] bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-full shrink-0">
             Zero Install
           </span>
         </div>
         <button
           onClick={() => {
             setIsCustomerView(false);
-            enterWorkspace('agreement_review');
+            enterWorkspace('deed_review');
           }}
-          className="px-3 py-1 rounded-full bg-emerald-800 hover:bg-emerald-700 text-white font-mono text-[11px] flex items-center space-x-1"
+          className="px-3 py-1.5 rounded-full bg-emerald-800 hover:bg-emerald-700 text-white font-mono text-[11px] flex items-center space-x-1 shrink-0 touch-target"
         >
           <Wrench className="w-3 h-3 text-saffron-400" />
-          <span>Switch to Worker Studio</span>
+          <span>Worker Studio</span>
         </button>
       </div>
 
@@ -456,7 +456,7 @@ export const CustomerReviewScreen: React.FC = () => {
 
       {/* CUSTOMER REQUESTS LOG */}
       {activeJob.customerRequests.length > 0 && (
-        <div className="p-5 rounded-3xl bg-paper-light border border-paper-border shadow-paper-sm">
+        <div className="p-5 rounded-3xl bg-paper-light border border-paper-border shadow-paper-sm mb-6">
           <span className="text-[10px] font-mono text-stone-400 uppercase tracking-wider block mb-2.5">
             Aapke Bheje Gaye Sudhaar Requests:
           </span>
@@ -478,6 +478,25 @@ export const CustomerReviewScreen: React.FC = () => {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* MOBILE STICKY BOTTOM CONFIRMATION BAR FOR ZERO-INSTALL CUSTOMER */}
+      {!isCustomerConfirmed && (
+        <div className="fixed bottom-0 inset-x-0 p-3.5 bg-white/95 backdrop-blur-md border-t border-paper-border shadow-2xl z-30 sm:hidden flex items-center justify-between gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div>
+            <span className="text-[10px] font-mono text-stone-500 uppercase block leading-tight">Total Baaki</span>
+            <span className="font-serif text-lg font-bold text-ink-950">
+              {formatINR(financials.confirmedRemainingLabourPaise)}
+            </span>
+          </div>
+          <button
+            onClick={() => customerConfirmAgreement(activeJob.id)}
+            className="flex-1 py-3 px-4 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center space-x-1.5 shadow-paper-sm active:scale-95 touch-target"
+          >
+            <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
+            <span>Confirm (Hisaab Manzoor)</span>
+          </button>
         </div>
       )}
     </div>

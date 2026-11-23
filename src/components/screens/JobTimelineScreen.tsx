@@ -117,10 +117,10 @@ export const JobTimelineScreen: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setIsAddingExtraWork(true)}
-              className="px-4 py-2.5 rounded-full bg-paper-soft hover:bg-stone-200 text-ink-900 border border-paper-border text-xs font-mono font-bold flex items-center space-x-1.5 transition-all shadow-paper-sm"
+              className="px-4 py-3 rounded-full bg-paper-soft hover:bg-stone-200 text-ink-900 border border-paper-border text-xs font-mono font-bold flex items-center justify-center space-x-1.5 transition-all shadow-paper-sm touch-target"
             >
               <Plus className="w-3.5 h-3.5 text-saffron-600" />
               <span>Propose Extra Work</span>
@@ -128,7 +128,7 @@ export const JobTimelineScreen: React.FC = () => {
 
             <button
               onClick={() => setIsRecordingPayment(true)}
-              className="px-4 py-2.5 rounded-full bg-ink-900 hover:bg-ink-850 text-paper-light text-xs font-mono font-bold flex items-center space-x-1.5 shadow-paper-sm transition-all"
+              className="px-4 py-3 rounded-full bg-ink-900 hover:bg-ink-850 text-paper-light text-xs font-mono font-bold flex items-center justify-center space-x-1.5 shadow-paper-sm transition-all touch-target"
             >
               <IndianRupee className="w-3.5 h-3.5 text-emerald-400" />
               <span>Record Payment</span>
