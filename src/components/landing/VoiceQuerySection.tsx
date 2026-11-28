@@ -1,15 +1,13 @@
-// Section 7: Voice Query Demonstration (Retrieval Experience)
-// "Ab conversation dobara nahi. Bas poochhiye."
-import React, { useState } from 'react';
+// Section 7: Memory, Q&A & Natural Language Experience
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { gsap, prefersReducedMotion } from '../../utils/gsapConfig';
 import {
   HelpCircle,
   Mic,
   Volume2,
   VolumeX,
-  Sparkles,
-  ArrowRight,
-  CheckCircle2,
+  MessageSquare,
 } from 'lucide-react';
 import { speechService } from '../../utils/speech';
 import { sounds } from '../../utils/soundEffects';
@@ -17,83 +15,105 @@ import { sounds } from '../../utils/soundEffects';
 interface QueryItem {
   id: string;
   question: string;
-  spoken: string;
-  breakdown: {
-    work: string;
-    labour: string;
-    extra: string;
-    total: string;
-    received: string;
-    balance: string;
-  };
+  answer: string;
+  source: string;
+  highlightLabel: string;
+  highlightValue: string;
 }
 
 const PRESET_QUERIES: QueryItem[] = [
   {
-    id: 'balance',
-    question: '“Kitna baaki hai?”',
-    spoken: 'Sharma ji ke kaam ke ₹1,400 baaki hain.',
-    breakdown: {
-      work: '3 Fans + 1 Extra Fan Approved',
-      labour: '₹2,500 (Base)',
-      extra: '+₹400 (Extra Work Approved)',
-      total: '₹2,900',
-      received: '₹1,500 (Advance ₹500 + Cash ₹1,000)',
-      balance: '₹1,400',
-    },
+    id: 'tay',
+    question: '“Kya tay hua tha?”',
+    answer:
+      'Sharma ji ke ghar 5 fans aur 8 lights lagane ka agreement hua tha (₹2,500 labour), aur baad mein 4 extra sockets (+₹400) approve hue.',
+    source: 'Agreement v2.0 · Mutually Confirmed',
+    highlightLabel: 'Scope & Labour',
+    highlightValue: '₹2,900 Total',
   },
   {
-    id: 'agreement',
-    question: '“Kya tay hua tha?”',
-    spoken: '3 fans installation tay hua tha. Baad mein ek fan customer ne approve kiya. Total ₹2,900 labour bana.',
-    breakdown: {
-      work: '3 Fans Installation + 1 Extra Fan',
-      labour: '₹2,500',
-      extra: '1 Extra Fan Approved (+₹400)',
-      total: '₹2,900',
-      received: '₹1,500 received',
-      balance: '₹1,400 remaining',
-    },
+    id: 'baaki',
+    question: '“Kitna baaki hai?”',
+    answer:
+      'Total ₹2,900 mein se ₹1,500 mil chuke hain (₹500 advance + ₹1,000 cash). Abhi ₹1,400 baaki hain.',
+    source: 'Payment Ledger · 2 Records',
+    highlightLabel: 'Remaining Balance',
+    highlightValue: '₹1,400',
+  },
+  {
+    id: 'material',
+    question: '“Material kiska tha?”',
+    answer:
+      'Agreement ke hisaab se saara material customer (Sharma ji) ka hai — labour charges alag hain.',
+    source: 'Original Deed v1.0 · Terms',
+    highlightLabel: 'Materials',
+    highlightValue: 'Customer Supplied',
   },
   {
     id: 'extra',
-    question: '“Extra kaam kya hua?”',
-    spoken: 'Customer ne ₹400 ka ek additional fan approve kiya tha.',
-    breakdown: {
-      work: '1 Extra Fan Installation',
-      labour: '₹400 additional',
-      extra: 'Approved on 23 Nov, 12:45 PM',
-      total: 'Added to agreement v2.0',
-      received: '—',
-      balance: 'Included in balance',
-    },
+    question: '“Extra kaam approve hua?”',
+    answer:
+      'Haan. “4 extra sockets” (+₹400) electrician ne propose kiya tha aur customer ne link se approve kiya.',
+    source: 'Amendment #1 · Approved',
+    highlightLabel: 'Extra Work',
+    highlightValue: '+₹400 Approved',
+  },
+];
+
+const LANGUAGES = [
+  {
+    name: 'Hindi',
+    sample: '“पाँच पंखे और आठ लाइट लगानी हैं, लेबर ढाई हजार।”',
   },
   {
-    id: 'payment',
-    question: '“Payment kitna hua?”',
-    spoken: 'Kul ₹1,500 payment mila hai: ₹500 advance aur ₹1,000 second payment.',
-    breakdown: {
-      work: 'Advance (₹500) + Second Payment (₹1,000)',
-      labour: 'Total Cleared: ₹1,500',
-      extra: '2 Receipts logged',
-      total: '₹1,500',
-      received: 'Both acknowledged',
-      balance: '₹1,400 balance remains',
-    },
+    name: 'Hinglish',
+    sample: '“Sharma ji ke ghar 5 fans lagane hain, material customer ka.”',
+  },
+  {
+    name: 'Supported English',
+    sample: '“Five fans and eight lights, labour 2500, Friday deadline.”',
   },
 ];
 
 export const VoiceQuerySection: React.FC = () => {
   const [activeQuery, setActiveQuery] = useState<QueryItem>(PRESET_QUERIES[0]);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [activeLangIdx, setActiveLangIdx] = useState(1);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveLangIdx((prev) => (prev + 1) % LANGUAGES.length);
+    }, 3400);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.memory-reveal',
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 78%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
 
   const handleSelectQuery = (q: QueryItem) => {
     setActiveQuery(q);
     sounds.playUpdate();
-    speechService.speak(q.spoken, {
-      onStart: () => setIsSpeaking(true),
-      onEnd: () => setIsSpeaking(false),
-    });
   };
 
   const handleToggleSpeak = () => {
@@ -101,7 +121,7 @@ export const VoiceQuerySection: React.FC = () => {
       speechService.cancelSpeech();
       setIsSpeaking(false);
     } else {
-      speechService.speak(activeQuery.spoken, {
+      speechService.speak(activeQuery.answer, {
         onStart: () => setIsSpeaking(true),
         onEnd: () => setIsSpeaking(false),
       });
@@ -109,109 +129,149 @@ export const VoiceQuerySection: React.FC = () => {
   };
 
   return (
-    <section className="py-24 sm:py-32 px-4 sm:px-6 bg-[#F8F5EC] relative overflow-hidden text-left">
-      <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <div className="text-left max-w-2xl space-y-3 mb-12">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#EFEAE2] border border-[#E8E2D5] text-xs font-mono text-[#10271F]">
-            <HelpCircle className="w-3.5 h-3.5 text-[#E85B27]" />
-            <span>Voice Memory & Retrieval</span>
+    <section
+      ref={sectionRef}
+      className="py-20 sm:py-28 px-4 sm:px-6 bg-[#EEEBDD] border-y border-[#E2DEC9] relative overflow-hidden text-left"
+    >
+      <div className="max-w-6xl mx-auto space-y-12">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="memory-reveal inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#F7F5EB] border border-[#E2DEC9] text-[11px] font-mono uppercase tracking-wider text-[#09251C] font-semibold">
+              <HelpCircle className="w-3.5 h-3.5 text-[#F15A24]" />
+              <span>Memory & Retrieval</span>
+            </div>
+            <h2 className="memory-reveal font-serif text-[clamp(2.25rem,6.5vw,4.25rem)] font-bold tracking-tight text-[#09251C] leading-[1.0]">
+              Structured memory, <br />
+              <span className="italic font-normal text-[#F15A24]">not buried transcripts.</span>
+            </h2>
+            <p className="memory-reveal font-sans text-sm sm:text-base text-[#09251C]/75 leading-relaxed">
+              Ask a quick question instead of scrolling through old chats. Hisaab Bol answers from
+              confirmed agreement versions and payment records.
+            </p>
           </div>
-          <h2 className="font-serif text-4xl sm:text-6xl font-bold tracking-tight text-[#10271F] leading-[1.05]">
-            Ab conversation dobara nahi. <br />
-            <span className="italic font-normal text-[#E85B27]">Bas poochhiye.</span>
-          </h2>
-          <p className="font-sans text-sm sm:text-base text-[#17221D]/80 leading-relaxed">
-            Never scroll through hundreds of messy chat messages or check scratched paper notebooks.
-            Ask naturally in Hindi or Hinglish, and Hisaab Bol retrieves verified agreement facts.
-          </p>
+
+          {/* Rotating Language Experience Pill */}
+          <div className="memory-reveal p-4 rounded-2xl bg-[#F7F5EB] border border-[#E2DEC9] max-w-sm w-full">
+            <div className="flex flex-wrap items-center gap-1.5 mb-2">
+              {LANGUAGES.map((lang, idx) => (
+                <button
+                  key={lang.name}
+                  type="button"
+                  onClick={() => setActiveLangIdx(idx)}
+                  className={`px-3 py-2 min-h-[40px] rounded-full text-[11px] font-mono font-semibold transition-colors ${
+                    activeLangIdx === idx
+                      ? 'bg-[#09251C] text-[#F7F5EB]'
+                      : 'bg-[#EEEBDD] text-[#77766E] hover:text-[#09251C]'
+                  }`}
+                >
+                  {lang.name}
+                </button>
+              ))}
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={activeLangIdx}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="font-serif text-sm italic text-[#09251C]"
+              >
+                {LANGUAGES[activeLangIdx].sample}
+              </motion.p>
+            </AnimatePresence>
+          </div>
         </div>
 
-        {/* Interactive Query Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* LEFT: CLICKABLE SPOKEN QUESTIONS */}
-          <div className="lg:col-span-5 space-y-3">
-            <span className="text-xs font-mono uppercase tracking-wider text-[#88857D] block mb-2 font-bold">
-              Tap Any Spoken Question:
-            </span>
-            {PRESET_QUERIES.map(q => {
+        {/* Conversational Q&A Interface */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+          {/* Left: Questions */}
+          <div className="lg:col-span-5 space-y-2.5">
+            {PRESET_QUERIES.map((q) => {
               const isSelected = activeQuery.id === q.id;
               return (
                 <button
                   key={q.id}
+                  type="button"
                   onClick={() => handleSelectQuery(q)}
-                  className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${
+                  className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between touch-target ${
                     isSelected
-                      ? 'bg-[#10271F] text-[#F8F5EC] border-[#10271F] shadow-hisaab-md'
-                      : 'bg-[#FDFBF7] text-[#17221D] border-[#E8E2D5] hover:border-[#E85B27]/40 shadow-hisaab-sm'
+                      ? 'bg-[#09251C] text-[#F7F5EB] border-[#09251C] shadow-hisaab-md'
+                      : 'bg-[#F7F5EB] text-[#09251C] border-[#E2DEC9] hover:border-[#F15A24]/50'
                   }`}
                 >
                   <span className="font-serif text-lg font-bold">{q.question}</span>
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      isSelected ? 'bg-[#E85B27] text-white' : 'bg-[#EFEAE2] text-[#88857D]'
+                  <span
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                      isSelected ? 'bg-[#F15A24] text-white' : 'bg-[#EEEBDD] text-[#77766E]'
                     }`}
                   >
                     <Mic className="w-4 h-4" />
-                  </div>
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {/* RIGHT: ANIMATED SPOKEN ANSWER CARD */}
-          <div className="lg:col-span-7 p-4 sm:p-8 rounded-3xl bg-[#FDFBF7] border-2 border-[#10271F] shadow-hisaab-xl relative overflow-hidden">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D5] mb-6">
-              <span className="text-xs font-mono font-bold text-[#E85B27] uppercase tracking-wider">
-                System Spoken Retrieval Answer
-              </span>
+          {/* Right: Contextual Conversational Answer */}
+          <div
+            className="lg:col-span-7 p-5 sm:p-8 rounded-3xl bg-[#F7F5EB] border-2 border-[#09251C] shadow-hisaab-xl space-y-5"
+            aria-live="polite"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2DEC9]">
+              <div className="flex items-center space-x-2 text-xs font-mono font-bold text-[#F15A24] uppercase tracking-wider">
+                <MessageSquare className="w-4 h-4" />
+                <span>Structured Record Lookup</span>
+              </div>
               <button
+                type="button"
                 onClick={handleToggleSpeak}
-                className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#EFEAE2] hover:bg-stone-200 text-[#10271F] flex items-center space-x-1.5 transition-colors"
+                className="px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-[#EEEBDD] hover:bg-[#E2DEC9] text-[#09251C] flex items-center space-x-1.5 transition-colors touch-target"
               >
-                {isSpeaking ? <VolumeX className="w-3.5 h-3.5 text-red-600" /> : <Volume2 className="w-3.5 h-3.5 text-[#E85B27]" />}
-                <span>{isSpeaking ? 'Stop Voice' : 'Hear Answer'}</span>
+                {isSpeaking ? (
+                  <VolumeX className="w-3.5 h-3.5 text-[#F15A24]" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5 text-[#F15A24]" />
+                )}
+                <span>{isSpeaking ? 'Stop' : 'Listen'}</span>
               </button>
             </div>
 
-            {/* Spoken Quote Headline */}
-            <div className="p-4 rounded-2xl bg-[#EFEAE2] border border-[#E8E2D5] mb-6">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#E85B27] font-bold block mb-1">
-                Voice Playback (TTS in Hinglish):
-              </span>
-              <p className="font-serif text-2xl font-bold text-[#10271F] leading-snug">
-                “{activeQuery.spoken}”
-              </p>
-            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeQuery.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-4"
+              >
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#EEEBDD] border border-[#E2DEC9]">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#77766E] block mb-1.5">
+                    Question: {activeQuery.question}
+                  </span>
+                  <p className="font-serif text-xl sm:text-2xl font-bold text-[#09251C] leading-snug">
+                    “{activeQuery.answer}”
+                  </p>
+                </div>
 
-            {/* Itemized Verified Facts */}
-            <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-              <div className="p-3 rounded-xl bg-[#F8F5EC] border border-[#E8E2D5]">
-                <span className="text-[10px] text-[#88857D] block uppercase">Scope</span>
-                <span className="font-bold text-[#10271F]">{activeQuery.breakdown.work}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#F8F5EC] border border-[#E8E2D5]">
-                <span className="text-[10px] text-[#88857D] block uppercase">Base Labour</span>
-                <span className="font-bold text-[#10271F]">{activeQuery.breakdown.labour}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#F8F5EC] border border-[#E8E2D5]">
-                <span className="text-[10px] text-[#88857D] block uppercase">Total Confirmed</span>
-                <span className="font-bold text-[#10271F]">{activeQuery.breakdown.total}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#E85B27]/10 border border-[#E85B27]/20">
-                <span className="text-[10px] text-[#E85B27] block uppercase font-bold">Remaining Balance</span>
-                <span className="font-bold text-[#E85B27] text-sm">{activeQuery.breakdown.balance}</span>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-[#E8E2D5] mt-6 flex items-center justify-between text-[11px] font-mono text-[#88857D]">
-              <span>Verified from Immutable Ledger</span>
-              <span className="text-emerald-700 font-bold">Mutual Truth</span>
-            </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#09251C] text-[#F7F5EB]">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase text-[#E6A07A] block">
+                      {activeQuery.highlightLabel}
+                    </span>
+                    <span className="font-serif text-xl font-bold">{activeQuery.highlightValue}</span>
+                  </div>
+                  <span className="text-[11px] font-mono text-[#F7F5EB]/70">
+                    {activeQuery.source}
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>
     </section>
   );
 };
-

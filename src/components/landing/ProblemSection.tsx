@@ -1,93 +1,145 @@
-// Section 4: The Problem - Dramatic Dark Editorial Experience
-// Background: #071E17 (Near-black deep forest green)
-import React from 'react';
+// Section 2: The Problem — Dark Forest Editorial Section with Smooth Scroll Convergence
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { HelpCircle, AlertTriangle, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { gsap, prefersReducedMotion } from '../../utils/gsapConfig';
+import { HelpCircle, ArrowRight, FileCheck2 } from 'lucide-react';
 
-const CONFUSION_FRAGMENTS = [
-  { text: '“₹2,000 tha ya ₹2,500?”', x: 'left-4 sm:left-16', y: 'top-8', rot: -4 },
-  { text: '“Material included tha?”', x: 'right-6 sm:right-24', y: 'top-16', rot: 3 },
-  { text: '“Extra kaam kisne bola tha?”', x: 'left-8 sm:left-28', y: 'bottom-20', rot: 2 },
-  { text: '“Payment kitna cash mila tha?”', x: 'right-4 sm:right-20', y: 'bottom-8', rot: -3 },
+const QUESTION_FRAGMENTS = [
+  { text: '“₹2,000?”', tag: 'Quoted', align: 'self-start' },
+  { text: '“₹2,500 bola tha.”', tag: 'Memory Drift', align: 'self-end' },
+  { text: '“Material included?”', tag: 'Materials', align: 'self-start' },
+  { text: '“Extra sockets?”', tag: 'Scope', align: 'self-end' },
+  { text: '“Advance kitna?”', tag: 'Payment', align: 'self-start' },
 ];
 
 export const ProblemSection: React.FC = () => {
-  return (
-    <section className="py-28 sm:py-36 px-4 sm:px-6 bg-[#071E17] text-[#F8F5EC] relative overflow-hidden text-left">
-      {/* Dark texture background */}
-      <div className="absolute inset-0 bg-dark-dots opacity-40 pointer-events-none" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#E85B27]/10 rounded-full filter blur-3xl pointer-events-none" />
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [organized, setOrganized] = useState(false);
 
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.problem-reveal',
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 78%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.problem-frag',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 70%',
+            once: true,
+            onEnter: () => {
+              setTimeout(() => setOrganized(true), 850);
+            },
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="problem"
+      ref={sectionRef}
+      className="py-20 sm:py-28 px-4 sm:px-6 bg-[#09251C] text-[#F7F5EB] relative overflow-hidden text-left"
+    >
       <div className="max-w-6xl mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Expressive Problem Statement */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#10271F] border border-[#1E3B30] text-xs font-mono text-[#F6A84B]">
-              <AlertTriangle className="w-3.5 h-3.5 text-[#E85B27]" />
-              <span>The Reality of Verbal Trade in Bharat</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Left: Editorial Problem Narrative */}
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6">
+            <div className="problem-reveal inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#102F25] border border-[#1B4335] text-[11px] font-mono uppercase tracking-wider text-[#E6A07A]">
+              <span>The Reality on Site</span>
             </div>
 
-            <h2 className="font-serif text-5xl sm:text-7xl font-bold tracking-tight text-[#F8F5EC] leading-[0.95]">
-              Kaam yaad rehta hai. <br />
-              <span className="italic font-normal text-[#E85B27]">Agreement nahi.</span>
+            <h2 className="problem-reveal font-serif text-[clamp(2.35rem,7vw,4.5rem)] font-bold tracking-tight text-[#F7F5EB] leading-[0.96]">
+              Kaam toh ho jaata hai. <br />
+              <span className="italic font-normal text-[#F15A24]">Confusion baad mein hoti hai.</span>
             </h2>
 
-            <p className="font-sans text-sm sm:text-base text-[#CADBD0] leading-relaxed max-w-lg">
-              Electricians in Delhi-NCR negotiate on the fly. After installing 8 lights and 3 fans,
-              customer memories blur: Was material included? Was the labour ₹2,500 or ₹2,000? Did
-              the customer authorize the extra sockets?
+            <p className="problem-reveal font-sans text-sm sm:text-base text-[#F7F5EB]/75 leading-relaxed max-w-lg">
+              Most residential work is agreed verbally while standing in a hallway or holding tools.
+              Days later, memories drift — leaving workers and homeowners trying to recall exact
+              rates, material terms, and advances.
             </p>
 
-            <div className="p-4 rounded-2xl bg-[#10271F] border border-[#1E3B30] text-xs font-mono text-[#F6A84B] flex items-center space-x-3">
-              <span className="text-xl">⚠️</span>
-              <p>
-                Informal promises lead to payment disputes, unbilled extra work, and damaged trust.
-              </p>
+            <div className="problem-reveal pt-2">
+              <button
+                type="button"
+                onClick={() => setOrganized(!organized)}
+                className="inline-flex items-center space-x-2 px-5 py-3 rounded-full bg-[#102F25] hover:bg-[#173F32] border border-[#1B4335] text-xs font-mono font-semibold text-[#F7F5EB] transition-colors touch-target"
+              >
+                <span>{organized ? 'Show scattered questions' : 'Organize into one shared record'}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#F15A24]" />
+              </button>
             </div>
           </div>
 
-          {/* Right Column: Floating Confusion Fragments Transitioning to Clarity */}
-          <div className="lg:col-span-6 relative h-[360px] sm:h-[420px] rounded-3xl bg-[#10271F]/80 border border-[#1E3B30] p-6 sm:p-10 flex flex-col justify-between overflow-hidden shadow-hisaab-xl">
-            {/* Ambient inner glow */}
-            <div className="absolute inset-0 bg-radial-gradient from-transparent to-[#071E17]/60 pointer-events-none" />
+          {/* Right: Conversation Fragments Organizing Into One Shared Record */}
+          <div className="lg:col-span-6 rounded-3xl bg-[#102F25]/85 border border-[#1B4335] p-5 sm:p-8 shadow-hisaab-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#1B4335] text-[11px] font-mono">
+              <span className="text-[#E6A07A] uppercase tracking-wider font-semibold">
+                {organized ? 'Organized Shared Record' : 'Unrecorded Verbal Questions'}
+              </span>
+              <span className="text-[#F7F5EB]/55">
+                {organized ? '5/5 Terms Clarified' : 'Memory Drift'}
+              </span>
+            </div>
 
-            {/* Overlapping Confusion Fragments */}
-            <div className="relative h-56">
-              {CONFUSION_FRAGMENTS.map((frag, idx) => (
+            <div className="flex flex-col space-y-2.5 py-1">
+              {QUESTION_FRAGMENTS.map((frag) => (
                 <motion.div
-                  key={idx}
-                  animate={{
-                    y: [0, -8, 0],
-                    rotate: [frag.rot, frag.rot + 1, frag.rot],
-                  }}
-                  transition={{
-                    duration: 4 + idx,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: idx * 0.4,
-                  }}
-                  className={`absolute ${frag.x} ${frag.y} px-4 py-2.5 rounded-2xl bg-[#071E17] border border-[#E85B27]/40 text-xs sm:text-sm font-serif text-[#F8F5EC] shadow-hisaab-md z-10 flex items-center space-x-2`}
+                  key={frag.text}
+                  layout
+                  transition={{ type: 'spring', stiffness: 250, damping: 25 }}
+                  className={`problem-frag flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border transition-colors ${
+                    organized
+                      ? 'w-full bg-[#09251C] border-[#1B4335]'
+                      : `${frag.align} w-[92%] sm:w-[82%] bg-[#09251C]/95 border-[#F15A24]/35`
+                  }`}
                 >
-                  <HelpCircle className="w-3.5 h-3.5 text-[#E85B27]" />
-                  <span>{frag.text}</span>
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    {organized ? (
+                      <FileCheck2 className="w-4 h-4 text-[#6BC59A] shrink-0" />
+                    ) : (
+                      <HelpCircle className="w-4 h-4 text-[#F15A24] shrink-0" />
+                    )}
+                    <span className="font-serif text-sm sm:text-lg text-[#F7F5EB] leading-snug">
+                      {frag.text}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#102F25] text-[#E6A07A] shrink-0">
+                    {frag.tag}
+                  </span>
                 </motion.div>
               ))}
             </div>
 
-            {/* Resolution Banner */}
-            <div className="relative z-20 p-4 rounded-2xl bg-[#04120E] border border-emerald-500/40 text-xs font-mono flex items-center justify-between">
-              <div className="flex items-center space-x-2.5">
-                <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-                <div>
-                  <span className="font-bold text-[#F8F5EC] block">Hisaab Bol Solution:</span>
-                  <span className="text-stone-400 text-[11px]">
-                    Spoken, structured, and mutually confirmed on day one.
-                  </span>
-                </div>
-              </div>
-              <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
-                Zero Dispute
-              </span>
+            <div className="pt-3 border-t border-[#1B4335] flex items-center justify-between text-xs font-mono text-[#E6A07A]">
+              <span>Verbal agreements deserve a shared memory.</span>
             </div>
           </div>
         </div>
@@ -95,4 +147,3 @@ export const ProblemSection: React.FC = () => {
     </section>
   );
 };
-

@@ -476,7 +476,7 @@ export const WorkspaceLayout: React.FC = () => {
             aria-label="Naya Kaam voice capture"
             className="flex flex-col items-center -mt-5 group"
           >
-            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#E85B27] to-[#c5491c] text-white flex items-center justify-center shadow-glow-orange border-4 border-[#F8F5EC] active:scale-95 transition-transform">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#E85B27] to-[#c5491c] text-white flex items-center justify-center shadow-glow-orange border-4 border-[#F8F5EC] active:scale-95 transition-transform">
               <Mic className="w-6 h-6 animate-pulse" />
             </div>
             <span className="text-[10px] font-mono font-bold text-[#E85B27] mt-0.5">

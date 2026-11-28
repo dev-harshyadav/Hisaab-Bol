@@ -1,64 +1,45 @@
-// Mobile-First Cinematic Hero for Hisaab Bol
-import React, { useState } from 'react';
+// Section 1: Cinematic, Mobile-First Hero for Hisaab Bol
+import React, { useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Mic,
-  Square,
-  Sparkles,
-  ArrowRight,
-  ArrowDown,
-  CheckCircle2,
-  Radio,
-} from 'lucide-react';
-import { speechService } from '../../utils/speech';
-import { sounds } from '../../utils/soundEffects';
+import { gsap, prefersReducedMotion } from '../../utils/gsapConfig';
+import { Mic, ArrowRight, ArrowDown, Play } from 'lucide-react';
+import { HisaabVoiceOrb } from './HisaabVoiceOrb';
 
-const FLOATING_FRAGMENTS = [
-  { text: '“3 fans”', posDesktop: '-left-8 top-12', posMobile: 'top-2 left-2' },
-  { text: '“₹2,500”', posDesktop: '-right-6 top-20', posMobile: 'top-2 right-2' },
-  { text: '“Material customer ka”', posDesktop: '-left-6 bottom-20', posMobile: 'bottom-4 left-2' },
-  { text: '“Friday”', posDesktop: '-right-8 bottom-10', posMobile: 'bottom-4 right-2' },
-];
+interface HeroSectionProps {
+  onReplayIntro?: () => void;
+}
 
-export const HeroSection: React.FC = () => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
   const { enterWorkspace } = useApp();
-  const [isRecording, setIsRecording] = useState(false);
-  const [transcript, setTranscript] = useState('');
-  const [demoState, setDemoState] = useState<'idle' | 'listening' | 'resolved'>('idle');
 
-  const handleHeroMicClick = () => {
-    if (demoState === 'listening') {
-      sounds.playMicStop();
-      speechService.stopListening();
-      setIsRecording(false);
-      setDemoState('resolved');
-      sounds.playSuccess();
-    } else if (demoState === 'resolved') {
-      enterWorkspace('deed_review');
-    } else {
-      sounds.playMicStart();
-      setIsRecording(true);
-      setDemoState('listening');
-      setTranscript('');
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const badgeRef = useRef<HTMLDivElement | null>(null);
+  const line1Ref = useRef<HTMLSpanElement | null>(null);
+  const line2Ref = useRef<HTMLSpanElement | null>(null);
+  const copyRef = useRef<HTMLParagraphElement | null>(null);
+  const ctaRef = useRef<HTMLDivElement | null>(null);
+  const orbWrapRef = useRef<HTMLDivElement | null>(null);
 
-      const sampleText =
-        'Sharma ji ke ghar 3 fans lagane hain. Labour ₹2,500. Material customer ka. Friday tak complete.';
-      let charIdx = 0;
-      const interval = setInterval(() => {
-        charIdx += 4;
-        setTranscript(sampleText.slice(0, charIdx));
-        if (charIdx >= sampleText.length) {
-          clearInterval(interval);
-          setTimeout(() => {
-            setIsRecording(false);
-            setDemoState('resolved');
-            sounds.playSuccess();
-          }, 500);
-        }
-      }, 45);
-    }
-  };
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      tl.from(badgeRef.current, { y: 12, opacity: 0, duration: 0.4, delay: 0.1 })
+        .from([line1Ref.current, line2Ref.current], {
+          y: 26,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.1,
+        }, '-=0.18')
+        .from(copyRef.current, { y: 16, opacity: 0, duration: 0.45 }, '-=0.3')
+        .from(ctaRef.current, { y: 14, opacity: 0, duration: 0.45 }, '-=0.25')
+        .from(orbWrapRef.current, { scale: 0.94, opacity: 0, duration: 0.6 }, '-=0.4');
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -66,206 +47,81 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative min-h-[90vh] sm:min-h-screen flex flex-col justify-center pt-20 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6 bg-paper-dots overflow-hidden">
-      {/* Background ambient lighting orbs (constrained on mobile) */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[600px] h-[340px] sm:h-[500px] bg-gradient-to-tr from-[#E85B27]/10 via-[#F6A84B]/15 to-transparent rounded-full filter blur-3xl pointer-events-none" />
+    <section
+      ref={sectionRef}
+      className="relative min-h-[92vh] sm:min-h-screen flex flex-col justify-center pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 bg-[#F7F5EB] overflow-hidden"
+    >
+      <div className="absolute inset-0 bg-paper-dots opacity-65 pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center relative z-10 my-auto">
-        {/* Typographic Narrative */}
-        <div className="lg:col-span-7 text-left space-y-4 sm:space-y-6">
-          {/* Badge */}
-          <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-[#EFEAE2] border border-[#E8E2D5] text-[11px] sm:text-xs font-mono text-[#10271F] shadow-hisaab-sm">
-            <span className="w-2 h-2 rounded-full bg-[#E85B27] animate-pulse" />
-            <span className="font-semibold">Voice-First Shared Work Agreements</span>
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10 my-auto">
+        {/* Left / Mobile-First Top: Editorial Typography & CTAs */}
+        <div className="lg:col-span-7 text-left space-y-5 sm:space-y-6">
+          <div
+            ref={badgeRef}
+            className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#EEEBDD] border border-[#E2DEC9] text-[10px] sm:text-xs font-mono tracking-wider uppercase text-[#13251D] font-semibold"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#F15A24] animate-pulse shrink-0" />
+            <span>VOICE-FIRST WORK AGREEMENTS · BUILT FOR BHARAT</span>
           </div>
 
-          {/* Fluid Editorial Headline: scales without overflow on 320px-430px */}
-          <h1 className="font-serif text-[clamp(2.5rem,9.5vw,5.5rem)] font-bold tracking-tight text-[#10271F] leading-[0.95]">
-            Keh diya tha. <br />
-            <span className="italic font-normal text-[#E85B27]">Ab yaad bhi rahe.</span>
+          <h1 className="font-serif text-[clamp(2.85rem,10vw,5.75rem)] font-bold tracking-tight text-[#09251C] leading-[0.94]">
+            <span ref={line1Ref} className="block">
+              Keh diya tha.
+            </span>
+            <span ref={line2Ref} className="block italic font-normal text-[#F15A24] mt-1">
+              Ab yaad bhi rahe.
+            </span>
           </h1>
 
-          {/* Supporting Copy */}
-          <p className="font-sans text-sm sm:text-base lg:text-lg text-[#17221D]/80 max-w-xl leading-relaxed">
-            Work agreements shouldn’t disappear into conversations. Hisaab Bol turns spoken commitments into shared records.
+          <p
+            ref={copyRef}
+            className="font-sans text-[15px] sm:text-lg text-[#13251D]/80 max-w-xl leading-relaxed"
+          >
+            Speak naturally. Turn conversations about work, payments and changes into a shared
+            record both sides can confirm.
           </p>
 
-          {/* Action CTAs (Stacked on Mobile, Row on Desktop) */}
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div
+            ref={ctaRef}
+            className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+          >
             <button
-              onClick={handleHeroMicClick}
-              className="px-6 py-4 rounded-full bg-[#10271F] hover:bg-[#1E3B30] text-[#F8F5EC] font-sans font-bold text-sm sm:text-base flex items-center justify-center space-x-3 shadow-hisaab-md hover:shadow-glow-green transition-all active:scale-98 touch-target"
+              type="button"
+              onClick={() => enterWorkspace('voice_capture')}
+              className="px-6 py-4 rounded-full bg-[#09251C] hover:bg-[#102F25] text-[#F7F5EB] font-sans font-bold text-sm sm:text-base flex items-center justify-center space-x-3 shadow-hisaab-md hover:shadow-hisaab-lg transition-all active:scale-[0.98] touch-target"
             >
-              <div className="w-7 h-7 rounded-full bg-[#E85B27] text-white flex items-center justify-center">
+              <span className="w-7 h-7 rounded-full bg-[#F15A24] text-white flex items-center justify-center shrink-0">
                 <Mic className="w-4 h-4" />
-              </div>
-              <span>Try speaking</span>
-              <ArrowRight className="w-4 h-4 text-[#F6A84B]" />
+              </span>
+              <span>Bolkar agreement banayein</span>
+              <ArrowRight className="w-4 h-4 text-[#E6A07A] shrink-0" />
             </button>
 
             <button
-              onClick={() => scrollToSection('story')}
-              className="px-5 py-3.5 rounded-full bg-[#FDFBF7] hover:bg-[#EFEAE2] text-[#17221D] border border-[#E8E2D5] font-sans font-semibold text-sm flex items-center justify-center space-x-2 transition-all touch-target"
+              type="button"
+              onClick={() => scrollToSection('voice-story')}
+              className="px-6 py-4 rounded-full bg-[#EEEBDD]/80 hover:bg-[#EEEBDD] text-[#13251D] border border-[#E2DEC9] font-sans font-semibold text-sm sm:text-base flex items-center justify-center space-x-2 transition-all touch-target"
             >
               <span>See how it works</span>
-              <ArrowDown className="w-4 h-4 text-[#88857D]" />
+              <ArrowDown className="w-4 h-4 text-[#77766E]" />
             </button>
           </div>
 
-          {/* Context note */}
-          <div className="flex items-center space-x-2 text-[11px] sm:text-xs font-mono text-[#88857D] pt-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#F6A84B] shrink-0" />
-            <span>Understands natural Hindi, Hinglish, and Indian English</span>
-          </div>
+          {onReplayIntro && (
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="inline-flex items-center space-x-1.5 text-xs font-mono text-[#77766E] hover:text-[#09251C] transition-colors pt-1"
+            >
+              <Play className="w-3 h-3 text-[#F15A24]" />
+              <span>Watch 8-second story intro</span>
+            </button>
+          )}
         </div>
 
-        {/* Floating Living Voice Object Composition */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center relative mt-4 lg:mt-0">
-          <div className="relative w-full max-w-[340px] sm:max-w-md h-[320px] sm:h-[420px] flex items-center justify-center">
-            {/* Concentric Orbital Rings */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-              className="absolute w-60 h-60 sm:w-80 sm:h-80 rounded-full border border-[#E85B27]/20 pointer-events-none"
-            >
-              <div className="absolute -top-1 left-1/2 w-2.5 h-2.5 rounded-full bg-[#E85B27]" />
-            </motion.div>
-
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 55, repeat: Infinity, ease: 'linear' }}
-              className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-[#10271F]/10 pointer-events-none"
-            >
-              <div className="absolute -bottom-1 right-1/3 w-2 h-2 rounded-full bg-[#F6A84B]" />
-            </motion.div>
-
-            {/* Floating Speech Fragments (Contained safely inside bounds) */}
-            {FLOATING_FRAGMENTS.map((frag, idx) => (
-              <motion.div
-                key={idx}
-                animate={{
-                  y: [0, -6, 0],
-                }}
-                transition={{
-                  duration: 3.5 + idx * 0.8,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-                className={`absolute ${frag.posMobile} sm:${frag.posDesktop} z-20 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#FDFBF7]/90 backdrop-blur-sm border border-[#E8E2D5] shadow-hisaab-sm text-[11px] sm:text-xs font-serif font-bold text-[#10271F] pointer-events-none`}
-              >
-                {frag.text}
-              </motion.div>
-            ))}
-
-            {/* Central Interactive Voice Orb Button */}
-            <div className="relative z-10 flex flex-col items-center">
-              {/* Outer Glow */}
-              <motion.div
-                animate={{
-                  scale: isRecording ? [1, 1.25, 1.1] : [1, 1.06, 1],
-                  opacity: isRecording ? [0.6, 0.9, 0.6] : [0.2, 0.35, 0.2],
-                }}
-                transition={{
-                  duration: isRecording ? 1.5 : 4,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-                className={`absolute rounded-full pointer-events-none filter blur-2xl ${
-                  isRecording ? 'w-48 h-48 sm:w-60 sm:h-60 bg-[#E85B27]/40' : 'w-40 h-40 sm:w-52 sm:h-52 bg-[#F6A84B]/20'
-                }`}
-              />
-
-              <motion.button
-                onClick={handleHeroMicClick}
-                whileTap={{ scale: 0.94 }}
-                aria-label="Tap to speak or test voice interaction"
-                className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center transition-all shadow-hisaab-xl cursor-pointer touch-target ${
-                  isRecording
-                    ? 'bg-gradient-to-br from-[#E85B27] via-[#C5491C] to-red-600 text-white ring-8 ring-[#E85B27]/30 shadow-glow-orange animate-pulse'
-                    : 'bg-[#10271F] text-[#F8F5EC] border-2 border-[#1E3B30] hover:border-[#E85B27]/60 hover:shadow-glow-green'
-                }`}
-              >
-                {isRecording ? (
-                  <>
-                    <Square className="w-6 h-6 sm:w-8 sm:h-8 fill-current text-white mb-1" />
-                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest font-bold text-white">
-                      Rokein
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="w-7 h-7 sm:w-9 sm:h-9 text-[#F6A84B] mb-1" />
-                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest font-bold text-[#F8F5EC]">
-                      Boliye
-                    </span>
-                  </>
-                )}
-              </motion.button>
-
-              {/* Status pill under mic */}
-              <div className="mt-3 sm:mt-4">
-                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-medium bg-[#EFEAE2] border border-[#E8E2D5] text-[#17221D] shadow-hisaab-sm">
-                  {isRecording ? (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-[#E85B27] animate-ping" />
-                      <span className="font-bold text-[#E85B27]">Sun rahe hain...</span>
-                    </>
-                  ) : demoState === 'resolved' ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="font-bold text-emerald-800">Terms Resolved! View Deed →</span>
-                    </>
-                  ) : (
-                    <>
-                      <Radio className="w-3 h-3 text-[#E85B27]" />
-                      <span>Tap orb to test voice</span>
-                    </>
-                  )}
-                </span>
-              </div>
-            </div>
-
-            {/* Resolved Mini Deed Preview Card */}
-            <AnimatePresence>
-              {demoState === 'resolved' && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.92, y: 15 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.92 }}
-                  onClick={() => enterWorkspace('deed_review')}
-                  className="absolute -bottom-8 z-30 w-full max-w-xs p-3.5 sm:p-4 rounded-2xl bg-[#FDFBF7] border border-[#E85B27]/40 shadow-hisaab-lg text-left cursor-pointer hover:border-[#E85B27] transition-all"
-                >
-                  <div className="flex items-center justify-between pb-1.5 border-b border-[#E8E2D5] mb-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#E85B27] font-bold">
-                      Extracted Deed
-                    </span>
-                    <span className="text-[10px] font-mono text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-semibold">
-                      v1.0 Ready
-                    </span>
-                  </div>
-                  <h4 className="font-serif text-sm sm:text-base font-bold text-[#10271F]">Sharma ji • 3 Fans</h4>
-                  <div className="flex items-center justify-between text-xs font-mono text-[#17221D] mt-1">
-                    <span>Labour: ₹2,500</span>
-                    <span className="font-bold text-[#E85B27]">Bal: ₹2,000</span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Transcript Streaming Box */}
-          <AnimatePresence>
-            {transcript && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                className="mt-3 w-full max-w-xs px-3.5 py-2 rounded-2xl bg-[#FDFBF7] border border-[#E8E2D5] shadow-hisaab-sm text-xs font-sans text-[#17221D] italic text-center font-medium"
-              >
-                "{transcript}"
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Right / Mobile-First Stacked: Signature 6-State Voice Orb */}
+        <div ref={orbWrapRef} className="lg:col-span-5 flex flex-col items-center justify-center">
+          <HisaabVoiceOrb onOpenDeed={() => enterWorkspace('deed_review')} />
         </div>
       </div>
     </section>
